@@ -1,53 +1,11 @@
 {
-  "release": "TC-02",
-  "files": {
-    ".nojekyll": {
-      "bytes": 0,
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    "build-info.json": {
-      "bytes": 460,
-      "sha256": "e2acca36a3b2091ff707a0f6239d7c93925bab34db53e4d817e32c2343fab926"
-    },
-    "index.apple-touch-icon.png": {
-      "bytes": 11944,
-      "sha256": "01d4f63e525941e06ce74f5187dad030d20a8d52a07ce365ae4e94af97a3b1f5"
-    },
-    "index.audio.position.worklet.js": {
-      "bytes": 2973,
-      "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
-    },
-    "index.audio.worklet.js": {
-      "bytes": 7298,
-      "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
-    },
-    "index.html": {
-      "bytes": 5453,
-      "sha256": "d910bbbcaaac9395f702631f224e83975c7e16f769320ad915d7e1ecd349cf0c"
-    },
-    "index.icon.png": {
-      "bytes": 5700,
-      "sha256": "ad3c35ad0facf487c618204bd98db543034fc95224eadc7f08c7a9ff38d5b3b5"
-    },
-    "index.js": {
-      "bytes": 279815,
-      "sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba"
-    },
-    "index.pck": {
-      "bytes": 8886440,
-      "sha256": "6a47b83ba596b71dec7e6167e98a3a757edfbecbca1d15ff99db39a23ab191bd"
-    },
-    "index.png": {
-      "bytes": 21443,
-      "sha256": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e"
-    },
-    "index.wasm": {
-      "bytes": 39514754,
-      "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
-    }
-  },
+  "release": "TC-03",
+  "sourceSha256": "613877942167d8c9e24f4424d13fd19660ce6dd0e2eb3b02550775825fab95c9",
   "source": {
     ".gitignore": "209ab24725b5e6d55efc7143b999caa36e25c65501dd0231f737704f6342b700",
+    "ASSETS.md": "f8fab07374e5ca43f6e7adee28f5739a3eb8668a9c282b1cc5a94ec55389afd2",
+    "README.md": "5d13aa3993b051d0e87db32205294d8d953b268a675cef4350f7463b9d901535",
+    "assets/AUDIO_CREDITS.md": "b072cde0be27ca9e0d8678cfdf41ceddb237029aedb99d39bee653cdbe7c498f",
     "assets/anja.png": "d6032d102ea481ea6b67c463f7010440f72d164d6c9046781d6e4aeca52d36e8",
     "assets/anja.png.import": "e9914d4aecbfdba5dac4a6e947dbc2afa3051f0f113e49879e4602753f90ae06",
     "assets/anja_portrait.png": "633456d1c75fb4b0918fc73a2af9bc469c170fd29c793e00a8e6cead5556ea53",
@@ -56,7 +14,6 @@
     "assets/arcane-cast.wav.import": "782f79660768036f9fb3a8a15516374ba7d4226307e9ef066ed8e21d1b40aa46",
     "assets/arch.png": "2e33785a920366d65560c77aae24812983ca87bb6f7ff8a719ca105328303432",
     "assets/arch.png.import": "86e87dc1fa68d329b9d004ab99b2716c1beec461d74288bfb3ccf1d7799d3c1c",
-    "assets/AUDIO_CREDITS.md": "b072cde0be27ca9e0d8678cfdf41ceddb237029aedb99d39bee653cdbe7c498f",
     "assets/banner.png": "25f09befaefbe78fe7616f3a90fc8471b18b29e26af12572fa3ae4a39861e5d4",
     "assets/banner.png.import": "de8774fa7a28a18b461fa040ebb22df7efcb132bebdc138225117f26bb9ab9e5",
     "assets/barrel.png": "e9e97a2f2fa4ae4e2772b93ce0d4a37a941307181f9bdda8ddf35c3ca1e77e3a",
@@ -768,15 +725,13 @@
     "assets/ves.png.import": "16d01d648b65cf21a833849a252e021e71b9a80957fcfba1073353477d8ae553",
     "assets/ves_portrait.png": "73f5522cda325e6ae383cac5f6922ab67344d98af81406571f7edabc1ba2acef",
     "assets/ves_portrait.png.import": "5312386cca325bd8ee152a5528da602f399bb54a0c3d74c1497dfc675089a24e",
-    "ASSETS.md": "f8fab07374e5ca43f6e7adee28f5739a3eb8668a9c282b1cc5a94ec55389afd2",
     "data/classes.json": "88f2b795f881100cb9ac6e2dddb1e180cf28d170b8616677c265b55de5629716",
     "data/equipment_slot_audit.json": "cc4927dc9b804a11cbb0fa43cb4cb8bbe3363be9944cdbfe3b32822964c77f55",
     "data/gear_registry.json": "b61e7e6ac20829c7b71922bf2731f5290472f4dc618861ed2228663fee31b096",
-    "data/tactical_encounters.json": "338fb83fdea26610b0b70762b4e14e9257d8aa809eafb2975c06ddb356522f1b",
+    "data/tactical_encounters.json": "ddcc1be2a944d8eb3cc2ba087b6c21bb3934af929c41e8579931c1d1d2f651e9",
     "data/world_rules.json": "335dd6a3e2af921d6db0322480e6591a75f232bbd8f16dae007cb921de4bdcd5",
     "export_presets.cfg": "28c7715796ae852d7728560cdc2d440458bea1d41cd60f25f619136184644209",
     "project.godot": "c66bb29545bccc62889ebfc17b8ef89e7fcccca75823b06f3fc3ead729649a1d",
-    "README.md": "198e57ac21ae26b018139e0da8a4bc56dc15ebdfd60b1744a7acf5a88a33616b",
     "scenes/bannerfall.tscn": "a167e30170e10132609872546c7664fd744044676b7295ad619297c43cf96a98",
     "scenes/main.tscn": "2507bc549dba2dfcfe8466654a3361879fb71a4fba4db5962dbdd2b8353e5b95",
     "scenes/road.tscn": "4f03981f3a741104792aef4149f0852c36dc79f8cba7ff283cea108aceec34ce",
@@ -811,7 +766,7 @@
     "scripts/gear_rules.gd.uid": "477c186559814800ca58fd6c1a5389eaa791ff61d1daf4c9357b15a507b98bce",
     "scripts/ground.gdshader": "9459d3d0f18c4aa40f5a169a5759dfc3cd9e99ce4bdc11743078ff993ef618e8",
     "scripts/ground.gdshader.uid": "a85a7db48eec633606933bc3ab5fafbe5cbce01b34d008eee1c1613d9eddb658",
-    "scripts/interface.gd": "6570abc3ce5511ec53bfbc3ad60b24968969423fca943c259276abfc23966ec0",
+    "scripts/interface.gd": "64ae454b31ecf2726529442ba8164d6bdffcdabf501741b1f528ad54d70773a9",
     "scripts/interface.gd.uid": "ef0dbf1e453a48346159979bb05ed1b8b3c216fdd6ce1420576b1eeff4c150f4",
     "scripts/inventory_gesture.gd": "41edf09082ff07f8266ecf8053d672e27b1f3c667d19c1a01b9220ba1519731a",
     "scripts/inventory_gesture.gd.uid": "6ddc1b7dc148c03f2cc7c504655ce48ad333d4874caa72abd4df735abd617c2f",
@@ -839,15 +794,17 @@
     "scripts/status_symbol.gd.uid": "3339d262a0be680a11f0ec7ea9d0ba805db577c9d4f2d0d615a1d4e372ad9861",
     "scripts/tactical_abilities.gd": "ff518a0a6049b1c30d1c71d6d283aa4d82208a299e45035d1e64b94c77f6d18e",
     "scripts/tactical_abilities.gd.uid": "c7d28523a9d92491bac4e5093d3a49a407cfe15bfb7a2b8d4659b6b0cfc46193",
-    "scripts/tactical_encounter.gd": "1856b0cf354ff8dbd4ae1a1253ed3c09769df5952b496f6dbd265ac1a376adc5",
+    "scripts/tactical_awareness.gd": "b3ed5f46dc8498f8e773ecb99623dc8bac10d2f8dec2dd56db46623508361e9a",
+    "scripts/tactical_awareness.gd.uid": "80d95e29e72bb2d4b62abe4e25fcdd695faaf87cb9c810aa45b2debb543b1243",
+    "scripts/tactical_encounter.gd": "66b6823143c6390f24303b0fa6242b3f6bc6ac75eb555427f128795f4c851c25",
     "scripts/tactical_encounter.gd.uid": "5bd4d8c1771e0963ba49e038436795ff074ae9ee9c40eb813baa03c4c14ff5c1",
-    "scripts/tactical_game.gd": "79ee00f5612b343a3594ea6c61c43bb55fb7320c0b23a115e85bae9fd7c61cd5",
+    "scripts/tactical_game.gd": "54a754607e2bbb6218d8dd2169563c6b89175c5e06dc63372664b7cc2f448722",
     "scripts/tactical_game.gd.uid": "83b57ea0c31a8fe9fb70054acd0d0accec9a053971a3f7a58f331b433ba8aabe",
-    "scripts/tactical_hud.gd": "6da8d66335f6acdf780d8650f3fc0b07deab582cb40ca34111addad91b0ebc5c",
+    "scripts/tactical_hud.gd": "b9d5028470bfb5165a21dfb698df861fadb86350b65452a1a3d6d2561139bd57",
     "scripts/tactical_hud.gd.uid": "8a4d5e9d443a19a08a5d26ca918b05c5ab22db6ae9ef0ee4a58a458715e42226",
-    "scripts/tactical_navigation.gd": "9bab55388a94067bbf28c5e30e0faad77ef4a0d3fe969ced3c0d63f76e8d3c7c",
+    "scripts/tactical_navigation.gd": "6ee08bd87a5495826b57b868f4c114d9ca2db7083a090cfa0f150dce8d945475",
     "scripts/tactical_navigation.gd.uid": "bacfefd416654f39030aa12c217860c7b1ead4afd39ec4aa7dd770dfe191d859",
-    "scripts/tactical_patterns.gd": "a2359c39a9c8afbc1a61ec0779d0c8358ad806af77593bf2eb59bb712b786393",
+    "scripts/tactical_patterns.gd": "3c1130bfffb5c7f3e2e236a6542a1bdec54bb7e58a3fbaab9a569969cbd03ea7",
     "scripts/tactical_patterns.gd.uid": "e35464f7c4abf46aec1c53dc7c65d8a4f6f0ae6e1a51914239566dea43c723eb",
     "scripts/talent_graph.gd": "a16cd1d084ddcb734052ec6c99730c72b8af5c4ecda6788d423b7ab4b5025614",
     "scripts/talent_graph.gd.uid": "6307cb0ab8eac22de638bcddec114578658b345170327cfb280853872c406952",
@@ -862,5 +819,50 @@
     "scripts/ui_theme.gd": "3b2d4181472923f51d3c881bea696c1e1d04352333e92c8382cddb15dd0f758c",
     "scripts/ui_theme.gd.uid": "88819dadc7a25a4c54f7d22a44c4b2b3cd0f92a5f4c8fc4ac17422dce7747fc7"
   },
-  "sourceSha256": "f0e784acdc9c69f9460c240ba8cb593c9abfb75db892f0fa0c1a4b182e6704fd"
+  "files": {
+    ".nojekyll": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "build-info.json": {
+      "bytes": 619,
+      "sha256": "bb6a8cfcafcddf6a8757c6373b25f104a5356eda2a94c088e2faffc2cbbead0c"
+    },
+    "index.apple-touch-icon.png": {
+      "bytes": 11944,
+      "sha256": "01d4f63e525941e06ce74f5187dad030d20a8d52a07ce365ae4e94af97a3b1f5"
+    },
+    "index.audio.position.worklet.js": {
+      "bytes": 2973,
+      "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
+    },
+    "index.audio.worklet.js": {
+      "bytes": 7298,
+      "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
+    },
+    "index.html": {
+      "bytes": 5500,
+      "sha256": "10e72585965ce2fd401c64cd5d8086abe86ec327a3ef558a1e96962cc9ba6bab"
+    },
+    "index.icon.png": {
+      "bytes": 5700,
+      "sha256": "ad3c35ad0facf487c618204bd98db543034fc95224eadc7f08c7a9ff38d5b3b5"
+    },
+    "index.js": {
+      "bytes": 279815,
+      "sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba"
+    },
+    "index.png": {
+      "bytes": 21443,
+      "sha256": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e"
+    },
+    "index.wasm": {
+      "bytes": 39514754,
+      "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
+    },
+    "tc03-114d24be5f3f.pck": {
+      "bytes": 8894012,
+      "sha256": "114d24be5f3f08098c4d156647248f3f08bb6f60f04f49cc2832b2d1c3c42f6a"
+    }
+  }
 }

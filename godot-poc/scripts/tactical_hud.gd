@@ -19,6 +19,9 @@ func _ready() -> void:
  for id in ["Move","Confirm","Cancel","Attack","Skills","Guard","Tonic","Clear","End Turn","Pause","Skill 1","Skill 2","Resume","Withdraw","Floor"]:
   var b:=Button.new();b.text=id;b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;b.custom_minimum_size=Vector2(0,46);b.size_flags_horizontal=Control.SIZE_EXPAND_FILL;b.add_theme_font_size_override("font_size",14);b.add_theme_stylebox_override("normal",Palette.panel(Color("20282c"),4,Color("756344")));b.pressed.connect(func():command(id));grid.add_child(b);buttons[id]=b
  root.hide()
+func deactivate() -> void:
+ root.hide();touches.clear();skills_open=false;was_active=false
+
 func command(id: String) -> void:
  match id:
   "Floor": encounter.game.cycle_floor()
@@ -41,16 +44,14 @@ func refresh() -> void:
  var game: Node=encounter.game
  root.visible=encounter.active
  if not encounter.active:
-  if was_active: game.overlay.request_relayout();was_active=false;touches.clear()
+  if was_active: deactivate();game.overlay.restore_gameplay_hud()
   return
  was_active=true
- # Keep the original health/minimap; suppress only real-time controls while tactical.
- for b in [game.overlay.attack_button,game.overlay.interact_button,game.overlay.menu_button,game.overlay.character_button,game.overlay.controls,game.overlay.target_label,game.overlay.objective_label,game.overlay.toast]+game.overlay.ability_buttons: b.hide()
  var safe: Rect2=game.presentation.safe_rect(game.get_viewport().get_visible_rect().size)
  var compact: bool=safe.size.x<650
  root.position=safe.position;root.size=safe.size;grid.columns=3 if compact else (10 if safe.size.y<500 else 5)
- status.text="TC-02 · %s · Round %d · Move %.0f · Action %s\nMirror Warden %d / %d · %s"%["PAUSED" if encounter.paused else ("YOUR TURN" if encounter.phase.begins_with("player") else "WARDEN"),encounter.round_number,encounter.movement,"ready" if encounter.action_available else "spent",maxi(0,ceili(encounter.enemy.actor.health)),ceili(encounter.enemy.actor.max_health),encounter.warden_state.to_upper()]
- message.text=encounter.feedback
+ status.text="TC-03 · %s · Round %d · Move %.0f · Action %s\nMirror Warden %d / %d · %s"%["PAUSED" if encounter.paused else ("YOUR TURN" if encounter.phase.begins_with("player") else "WARDEN"),encounter.round_number,encounter.movement,"ready" if encounter.action_available else "spent",maxi(0,ceili(encounter.enemy.actor.health)),ceili(encounter.enemy.actor.max_health),encounter.warden_state.to_upper()]
+ message.text=encounter.presentation_message()
  var usable: bool=encounter.available()
  for id in buttons:
   var b: Button=buttons[id];var font_size:=12 if id.begins_with("Skill ") or (not compact and safe.size.y<500) else 14
@@ -75,7 +76,7 @@ func hit(point: Vector2) -> String:
   var b: Button=buttons[id]
   if b.is_visible_in_tree() and b.get_global_rect().has_point(point): return id
  return ""
-func select(point: Vector2) -> void:
+func select(point: Vector2, mouse_confirm:=false) -> void:
  var id:=hit(point)
  if not id.is_empty():
   if not buttons[id].disabled: command(id)
@@ -83,7 +84,10 @@ func select(point: Vector2) -> void:
  if panel.get_global_rect().has_point(point): return
  var ui: Node=encounter.game.overlay
  if ui.hud.get_global_rect().has_point(point) or ui.minimap.get_global_rect().has_point(point): return
- encounter.select_world(encounter.game.get_viewport().get_canvas_transform().affine_inverse()*point)
+ var transform: Transform2D=encounter.game.get_viewport().get_canvas_transform()
+ if mouse_confirm and encounter.available() and encounter.mode=="move" and not encounter.preview.is_empty() and point.distance_to(transform*encounter.preview[-1])<=12:
+  encounter.confirm_move();return
+ encounter.select_world(transform.affine_inverse()*point)
 func _input(event: InputEvent) -> void:
  if not encounter.active: return
  # This CanvasLayer is later in the tree than the real-time interface. Own every
@@ -97,7 +101,7 @@ func _input(event: InputEvent) -> void:
  elif event is InputEventScreenDrag:
   if touches.has(event.index) and touches[event.index].origin.distance_to(event.position)>14: touches[event.index].dragged=true
  elif event is InputEventMouseButton and event.pressed:
-  if event.button_index==MOUSE_BUTTON_LEFT: select(event.position)
+  if event.button_index==MOUSE_BUTTON_LEFT: select(event.position,true)
   elif event.button_index==MOUSE_BUTTON_RIGHT: command("Cancel")
  elif event is InputEventKey and event.pressed and not event.echo:
   match event.physical_keycode:
@@ -107,7 +111,7 @@ func _input(event: InputEvent) -> void:
    KEY_G: command("Guard")
    KEY_Q: command("Skill 1")
    KEY_R: command("Skill 2")
-   KEY_ESCAPE: command("Resume" if encounter.paused else "Pause")
+   KEY_ESCAPE: command("Cancel" if not encounter.preview.is_empty() else ("Resume" if encounter.paused else "Pause"))
    KEY_C: command("Clear")
  get_viewport().set_input_as_handled()
 func _process(_delta: float) -> void: refresh()

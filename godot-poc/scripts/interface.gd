@@ -121,6 +121,22 @@ func _ready() -> void:
 	minimap=Control.new();minimap.set_script(load("res://scripts/local_minimap.gd"));minimap.game=game;root.add_child(minimap)
 	get_viewport().size_changed.connect(request_relayout);relayout()
 
+func sync_gameplay_visibility() -> void:
+	# Visibility belongs to the interface, not to whichever overlay last hid a button.
+	var exploring: bool=game.started and not game.menu_open and not game.fallen
+	var tactical: bool=game.get("tactical")!=null and game.tactical.active
+	for control in [hud,minimap,status_strip]: control.visible=exploring
+	for control in [attack_button,menu_button,character_button,target_label,toast]+ability_buttons: control.visible=exploring and not tactical
+	controls.visible=exploring and not tactical and not game.presentation.touch_mode and ui_size.x>850
+	objective_label.visible=exploring and not tactical and game.presentation.profile!="Phone"
+	if not exploring or tactical: interact_button.hide()
+
+func restore_gameplay_hud() -> void:
+	# Idempotent mode handoff: reuse controls/connections and discard old touch ownership.
+	combat_touches.clear();minimap.fingers.clear();status_strip.fingers.clear();status_strip.dismiss()
+	get_viewport().gui_release_focus()
+	relayout();hud_clock=.05;_process(0)
+
 func request_relayout() -> void:
 	if layout_pending: return
 	layout_pending=true;call_deferred("relayout")
@@ -292,6 +308,8 @@ func refresh_prompts() -> void:
 
 	for button in [attack_button]+ability_buttons: button.get_node("CombatFace").refresh()
 
+	sync_gameplay_visibility()
+
 func text(value: String, size:=18, color: Color=Palette.PAPER) -> Label:
 	var label:=Label.new();label.text=value;label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;label.add_theme_font_size_override("font_size",size);label.add_theme_color_override("font_color",color);content.add_child(label);return label
 func option(value: String, action: Callable, disabled:=false) -> Button:
@@ -317,7 +335,7 @@ func close() -> void:
 	hide_item_popup()
 	if game.fallen: return
 	game.started=true;game.menu_open=false;window.hide();veil.hide();tooltip_panel.hide();combat_touches.clear();game.attack_held=false;game.action_input_armed=false;game.joystick=Vector2.ZERO;game.touch_id=-1
-	for control in [hud,attack_button,toast,objective_label,target_label,menu_button,character_button]+ability_buttons: control.show()
+	sync_gameplay_visibility()
 	get_viewport().gui_release_focus();relayout()
 func focus_first() -> void:
 	for node in content.find_children("*","Button",true,false):
@@ -364,16 +382,16 @@ func page(id: String) -> void:
 	clear(id)
 	match id:
 		"title":
-			text("A G N E W   F O R G E",14,Palette.MUTED);text("MIRRORED DUNGEON · TC-02 · 11.5 RC9 baseline",32,Palette.PAPER);text("T H E   L A S T   V I G I L",16,Palette.GOLD)
+			text("A G N E W   F O R G E",14,Palette.MUTED);text("MIRRORED DUNGEON · TC-03 · 11.5 RC9 baseline",32,Palette.PAPER);text("T H E   L A S T   V I G I L",16,Palette.GOLD)
 			text("A refuge in the shadow of occupation.",18,Palette.MUTED)
 			var has_save: bool=sorted_slots().any(func(e):return not e.record.is_empty())
 			option("Continue",continue_latest,not has_save);option("New Campaign",func():page("characters"));option("Load Campaign",func():slot_page=0;page("slots"));option("Settings",func():page("settings"))
 			footer_button("Quit",func():page("quit"))
-			if game.has_method("prototype_visit") and not game.started: option("TC-02 · Mirror Warden trial",game.prototype_visit)
+			if game.has_method("prototype_visit") and not game.started: option("TC-03 · Mirror Warden trial",game.prototype_visit)
 		"pause":
 			title_header("THE LAST VIGIL","World paused · your road can wait.")
 			option("Resume",close);row_buttons(["Character","Inventory","Journal"],[func():character("Equipment"),func():inventory("inventory"),func():page("journal")])
-			if game.has_method("cycle_floor"): option("TC-02 floor: "+["Original","A +25%","B +50%","C Irregular"][game.floor_variant],func():game.cycle_floor();page("pause"))
+			if game.has_method("cycle_floor"): option("TC-03 floor: "+["Original","A +25%","B +50%","C Irregular"][game.floor_variant],func():game.cycle_floor();page("pause"))
 			option("Party roster",party_menu);option("Settings",func():page("settings"));option("Save Campaign",func():game.persist();text("Saved at your safe refuge." if game.campaign.error.is_empty() else game.campaign.error,16))
 			option("Return to Vigil",func():game.enter_area("vigil");close());footer_button("Return to Title",return_title);footer_button("Resume",close)
 		"characters": build_creation()
@@ -648,8 +666,6 @@ func _process(delta: float) -> void:
 			bubble.position.y=minf(ui_size.y-bubble.size.y-18,hud.position.y+hud.size.y+8)
 	refresh_prompts()
 	if game.menu_open: return
-	for i in range(2):
-		ability_buttons[i].visible=not game.menu_open
 	if not game.menu_open:
 		update_label(objective_label,game.objective());update_label(status,("%s · %s\n%d / %d" if game.presentation.profile=="Phone" else "%s · %s\n%d / %d health")%[game.campaign.data.name,game.selected.capitalize(),ceili(game.hero.health),game.hero.max_health])
 		health.max_value=game.hero.max_health;health.value=game.hero.health

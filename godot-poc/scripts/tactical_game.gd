@@ -1,15 +1,19 @@
 extends "res://scripts/main.gd"
 var floor_variant:=0
+var aggro_suppressed: Dictionary={}
+var awareness=preload("res://scripts/tactical_awareness.gd").new()
 var tactical=preload("res://scripts/tactical_encounter.gd").new()
 var tc_data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/tactical_encounters.json"))
 func _ready() -> void:
- tactical.game=self;abilities=preload("res://scripts/tactical_abilities.gd").new()
+ awareness.game=self;tactical.game=self;abilities=preload("res://scripts/tactical_abilities.gd").new()
  campaign.directory="user://tc01-campaigns"
- super._ready();add_child(tactical);get_window().title="Mirrored Dungeon · TC-02 (RC9 baseline)"
+ super._ready();add_child(tactical);get_window().title="Mirrored Dungeon · TC-03 (RC9 baseline)"
 func enter_area(id: String, restored_health: float=-1.0, entrance: String="", lateral: float=0.0) -> void:
+ awareness.reset()
  if tactical.active: tactical.withdraw(false)
  super.enter_area(id,restored_health,entrance,lateral)
  var config: Dictionary=tc_data.mirror_warden
+ if id!=config.area: aggro_suppressed.clear()
  if id==config.area and not campaign.data.claims.has(config.id):
   var pos:=safe_loot_position(Vector2(config.position[0],config.position[1]));spawn_enemy(pos,config.id,false,"enforcer")
   var e: Dictionary=enemies.back();e.combat_mode=config.combat_mode;e.role="mirror_warden";e.armor_role="enforcer";e.encounter=config.id;e.actor.health=config.hp;e.actor.max_health=config.hp;e.actor.set_meta("tactical_name",config.name)
@@ -41,6 +45,9 @@ func engage_combat(reach: float) -> bool:
 func _physics_process(delta: float) -> void:
  if tactical.active: tactical.tick(delta);return
  super._physics_process(delta)
+ update_tactical_aggro(delta)
+func update_tactical_aggro(delta: float=1.0/60.0) -> void:
+ awareness.update(delta)
 func world_click(pos: Vector2) -> void:
  if tactical.active: tactical.select_world(pos);return
  super.world_click(pos)

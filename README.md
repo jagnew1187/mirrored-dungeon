@@ -1,14 +1,16 @@
-# Current build: Pass 11.5 RC8
+# Current build: TC-03 — Pass 11.5 RC9 baseline
+
+Play TC-03: https://jagnew1187.github.io/mirrored-dungeon/?v=tc03
 
 The current game is the Godot project in [`godot-poc`](godot-poc/README.md). The JavaScript files below are the older prototype.
 
-# Mirrored Dungeon — Strategic Gauntlets 0.6
+# Mirrored Dungeon â€” Strategic Gauntlets 0.6
 
 Open `index.html` with the `runtime-assets/` folder beside it for offline play, or run `node serve.cjs` for the local preview. Keep that folder with the HTML when copying the build. `node integrate.cjs` rebuilds these bundles from the source assets. Artwork is split into local JavaScript bundles so no published file exceeds GitHub's per-file limit. Animation review pages remain self-contained.
 
 ## Practice lobby
 
-Enter the heroes’ camp to practice movement, attacks, jumps and skills against
+Enter the heroesâ€™ camp to practice movement, attacks, jumps and skills against
 recurring mobs alongside the other heroes. The match countdown and rival stay
 stopped. Falling in practice restores your health. Choose a first boss (Start
 match on mobile) to begin a fresh race: health, cooldowns, kills and practice
@@ -22,7 +24,7 @@ reset on restart and disappear when a fresh competitive match begins.
 
 ## Sound and atmosphere
 
-Open **Sound · music & effects** below the battlefield to set overall, ambience,
+Open **Sound Â· music & effects** below the battlefield to set overall, ambience,
 music and effects volume, or press **M** to mute. Settings persist locally. Audio unlocks
 on a tap or keypress, pauses with the game and suspends when the tab is hidden.
 Music and ambient beds use an original procedural Web Audio score. Combat uses
@@ -154,7 +156,7 @@ This pass changes only Warlord environment behavior. The actual supplied Armory/
 
 Run `node test-game.cjs`, `node test-environments.cjs`, and `node test-warlord.cjs` with `CHROME_PATH` set if necessary. The Warlord suite adds 46 checks for class access, deterministic rooms, precommitment values, real damage scaling, pending/expired effects, large enemy depenetration and physical boss navigation around cover, victory cleanup and restart. The rival remains an analytic simulation rather than physical path replay. Physical iPhone Safari and human balance/play-feel evaluation remain outstanding.
 
-The self-contained build now maps Warlord Armory → Throne Room, Pyromancer Lava Cave → Fire Sanctuary, and Necromancer Halls of the Dead → Crypt. `environments.js` supplies six cached procedural Canvas scenes, with racks/banners/throne, basalt/molten fissures/ritual rings, and burial niches/sarcophagus respectively. Existing direct and guarded reward routes, visible numerical tradeoffs, combat, and safe-area touch controls are preserved.
+The self-contained build now maps Warlord Armory â†’ Throne Room, Pyromancer Lava Cave â†’ Fire Sanctuary, and Necromancer Halls of the Dead â†’ Crypt. `environments.js` supplies six cached procedural Canvas scenes, with racks/banners/throne, basalt/molten fissures/ritual rings, and burial niches/sarcophagus respectively. Existing direct and guarded reward routes, visible numerical tradeoffs, combat, and safe-area touch controls are preserved.
 
 The six requested reference images were not present in the repository or accessible conversation attachments. These scenes are procedural substitutes, not adaptations of those missing images. Supply the images for a subsequent reference-art pass.
 
@@ -175,7 +177,7 @@ At the fork, three seeded reward choices are visible before commitment. Every ca
 | Reward | Current configurable effect |
 | --- | --- |
 | Berserker's Edge | +25% outgoing damage and +20% damage received for the first 15 boss seconds |
-| Guardian's Ward | Reduce the next boss hit of at least 9 raw damage by 70%; −12% movement speed for the first 10 boss seconds, even if the charge is spent |
+| Guardian's Ward | Reduce the next boss hit of at least 9 raw damage by 70%; âˆ’12% movement speed for the first 10 boss seconds, even if the charge is spent |
 | Restoration Crystal | Immediately restore 30% maximum health, capped at maximum; guarded detour only, no combat penalty |
 | Temporal Surge | 25% shorter cooldowns and 15% slower basic attack speed for the first 15 boss seconds |
 
@@ -222,7 +224,7 @@ All new graphics use the existing Canvas pipeline and palette, including pixel w
 
 Install Node.js, run `npm install`, then `npx playwright install chromium`. Run `npm test`. Alternatively set `CHROME_PATH` to an installed Chromium browser. The test runner also supports the bundled Codex Playwright runtime when available.
 
-The automated suite includes over 10,600 checks across 27 suites, including 512 authored mob poses, eight-direction movement, standing, attacks, ground anchors, animation clocks and compact runtime atlases. Tests include 36 actual route traversals (three classes × three bosses × both routes × desktop/mobile), 20 generation seeds per boss per primary viewport, visible pre-commitment reward values, unchanged claim options, touch claiming/declining, ongoing timers, all buff effects/lifecycles, healing caps, resets, collisions, hazards, inheritance, full rival progression, telemetry and sample thresholds. Extra viewport checks cover 320×568 portrait and 844×390 landscape, visible ability buttons and touch movement with letterboxing. Preview PNGs and raw `test-results.json` are generated locally and ignored by Git.
+The automated suite includes over 10,600 checks across 27 suites, including 512 authored mob poses, eight-direction movement, standing, attacks, ground anchors, animation clocks and compact runtime atlases. Tests include 36 actual route traversals (three classes Ã— three bosses Ã— both routes Ã— desktop/mobile), 20 generation seeds per boss per primary viewport, visible pre-commitment reward values, unchanged claim options, touch claiming/declining, ongoing timers, all buff effects/lifecycles, healing caps, resets, collisions, hazards, inheritance, full rival progression, telemetry and sample thresholds. Extra viewport checks cover 320Ã—568 portrait and 844Ã—390 landscape, visible ability buttons and touch movement with letterboxing. Preview PNGs and raw `test-results.json` are generated locally and ignored by Git.
 
 Chromium tests and visual checks are complete. Physical iPhone Safari testing, human class win-rate testing, and statistically meaningful reward-payoff testing have not been performed. See `BALANCE.md` before treating provisional values as final balance.
 
@@ -232,7 +234,7 @@ GitHub repository: https://github.com/jagnew1187/mirrored-dungeon. The project t
 Walking now uses the original eight coherent poses per direction. Halfway sheets are retained as source material but disabled in playback because their silhouettes differ. Grounded contact poses replace casting poses during idle. Hero gait phase survives stops, with a 100ms pose hold before idle. Movement speed, combat timing, collision and the requested slower gait rate are unchanged.
 
 ### Boss movement build
-Warlord, Pyromancer and Necromancer use eight authored directions, eight walk poses per direction and separate grounded standing poses. Actual travel drives their gait; attacks, skills, speed, damage and inheritance retain existing behavior. Only the selected boss's movement textures preload during its gauntlet, then cache at 2× body resolution. Open `boss-walk-review.html` to compare views and poses. Rebuild metadata with `python prepare-boss-gaits.py`, run `node integrate.cjs`, and regenerate the review with `node make-boss-preview.cjs`. Asset prompts and limitations are documented in `assets/boss-gaits-v2.md`.
+Warlord, Pyromancer and Necromancer use eight authored directions, eight walk poses per direction and separate grounded standing poses. Actual travel drives their gait; attacks, skills, speed, damage and inheritance retain existing behavior. Only the selected boss's movement textures preload during its gauntlet, then cache at 2Ã— body resolution. Open `boss-walk-review.html` to compare views and poses. Rebuild metadata with `python prepare-boss-gaits.py`, run `node integrate.cjs`, and regenerate the review with `node make-boss-preview.cjs`. Asset prompts and limitations are documented in `assets/boss-gaits-v2.md`.
 
 ### Boss skill artwork
 Boss skills now have nine-pose axe-slam, fire-cast and summoning sequences matching the new movement sprites. The existing 0.78 second action clock drives playback, with the casting side held through the animation. Ability triggers, projectiles, telegraphs, damage, cooldowns and inheritance stay unchanged. Rebuild with `python prepare-boss-skills.py`, `node integrate.cjs` and `node make-boss-skill-preview.cjs`. Open `boss-skill-review.html` to inspect poses. `test-boss-skills.cjs` checks skill artwork, original ability behavior, direction, pause and mobile layouts.

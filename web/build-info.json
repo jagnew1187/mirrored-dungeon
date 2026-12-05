@@ -1,14 +1,16 @@
 {
   "game": "Mirrored Dungeon",
-  "release": "TC-02 Tactical Combat",
-  "pass": "TC-02",
+  "release": "TC-03 Tactical Combat",
+  "pass": "TC-03",
   "godot": "4.7.2",
-  "sourceSha256": "f0e784acdc9c69f9460c240ba8cb593c9abfb75db892f0fa0c1a4b182e6704fd",
+  "sourceSha256": "613877942167d8c9e24f4424d13fd19660ce6dd0e2eb3b02550775825fab95c9",
+  "mainPack": "tc03-114d24be5f3f.pck",
+  "packSha256": "114d24be5f3f08098c4d156647248f3f08bb6f60f04f49cc2832b2d1c3c42f6a",
   "features": [
-    "Gridless tactical Mirror Warden encounter",
-    "Quick, heavy, tracking and ground-denial attacks",
-    "Reversible surface-only floor variants",
-    "RC9 rendering and inventory improvements",
-    "Preserved real-time engagement combat"
+    "Visible elite awareness before engagement",
+    "Contextual Warden attack selection",
+    "Hazard warnings and desktop repeat-click movement",
+    "Corrected HUD restoration and close-contact movement",
+    "RC9 rendering, inventory and ordinary real-time combat preserved"
   ]
 }

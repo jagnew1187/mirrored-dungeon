@@ -62,7 +62,9 @@
         "denial_every": 2,
         "quick_pressure_distance": 170
       }
-    }
+    },
+    "aggro_range": 220.0,
+    "aggro_reset_margin": 32.0
   },
   "player_movement": {
     "knight": 170,
