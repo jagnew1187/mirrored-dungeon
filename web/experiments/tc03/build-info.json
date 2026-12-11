@@ -1,0 +1,12 @@
+{
+  "game": "Mirrored Dungeon",
+  "pass": "TC-03.5",
+  "release": "Mirrored Dungeon \u2014 TC-03.5 Playtest",
+  "mainPack": "tc035-d34da7fc1672.pck",
+  "storageMount": "/userfs/godot/app_userdata/Mirrored Dungeon TC-03.5 Playtest",
+  "campaignDirectory": "user://tc035-playtest/campaigns",
+  "godot": "4.7.2",
+  "experimental": true,
+  "sourceSha256": "a9e56334295f5c16e160924ac00a09028905f8eecab542c4deeed2d269534d8b",
+  "baselineCommit": "ede0add4432baa4e3e170f0b28c694b943c148d4"
+}
