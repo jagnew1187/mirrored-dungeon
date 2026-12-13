@@ -1,0 +1,13 @@
+{
+  "pass": "LIFE-01",
+  "baseline": "ART-01",
+  "url": "https://jagnew1187.github.io/mirrored-dungeon/experiments/life01/",
+  "pck_sha256": "3eadcdaae20a8a65e495c36187103478d4b73c8ffac704bd293d60454896a1c7",
+  "pck_bytes": 9572084,
+  "native": 1364,
+  "browser": 901,
+  "pack_checks": 45,
+  "physical_iphone": false,
+  "published": true,
+  "mainPack": "life01-3eadcdaae20a.pck"
+}
