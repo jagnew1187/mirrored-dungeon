@@ -2,7 +2,8 @@ extends RefCounted
 ## Inward vectors define arrival facing for any edge or doorway orientation.
 const LINKS={
 	"vigil":{"road":{"map":"road","entrance":"vigil","inward":Vector2.LEFT},"bannerfall":{"map":"bannerfall","entrance":"vigil","inward":Vector2.UP}},
-	"road":{"vigil":{"map":"vigil","entrance":"road","inward":Vector2.RIGHT},"bannerfall":{"map":"bannerfall","entrance":"road","inward":Vector2.LEFT}},
+	"we03_wood":{"we03-main":{"map":"road","entrance":"we03-main","inward":Vector2.UP},"we03-return":{"map":"road","entrance":"we03-return","inward":Vector2.UP}},
+	"road":{"we03-main":{"map":"we03_wood","entrance":"we03-main","inward":Vector2.DOWN},"we03-return":{"map":"we03_wood","entrance":"we03-return","inward":Vector2.DOWN},"vigil":{"map":"vigil","entrance":"road","inward":Vector2.RIGHT},"bannerfall":{"map":"bannerfall","entrance":"road","inward":Vector2.LEFT}},
 	"bannerfall":{"road":{"map":"road","entrance":"bannerfall","inward":Vector2.RIGHT},"vigil":{"map":"vigil","entrance":"bannerfall","inward":Vector2.LEFT}}
 }
 static func point(area: Node,id: String) -> Dictionary:
@@ -40,6 +41,7 @@ static func arrival(area: Node,entrance: String,lateral: float) -> Dictionary:
 	# A consistent world-axis tangent preserves lateral position on return journeys.
 	var tangent:=Vector2.DOWN if absf(inward.x)>.5 else Vector2.RIGHT
 	var desired: Vector2=gate.pos+inward*96+tangent*clampf(lateral,-48,48)
+	if area.has_method("ensure_position"): area.ensure_position(desired)
 	var positions:=placements(area,desired,inward)
 	if positions.is_empty(): return {"ok":false,"warning":"Entrance has no safe arrival: "+entrance}
 	return {"ok":true,"position":positions[0],"facing":inward,"party_positions":positions}

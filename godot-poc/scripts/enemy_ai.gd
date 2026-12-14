@@ -1,4 +1,5 @@
 extends RefCounted
+const Typography=preload("res://scripts/ui_theme.gd")
 const DATA = {
 	"militia":{"name":"Militia Fighter","hp":72.0,"speed":78.0,"range":46.0,"windup":0.42,"recovery":0.55,"damage":9.0},
 	"archer":{"name":"Archer","hp":58.0,"speed":70.0,"range":290.0,"windup":0.7,"recovery":1.0,"damage":10.0},
@@ -124,7 +125,7 @@ func draw(canvas: Node2D) -> void:
 		var rect:=Rect2(inverse*label.rect.position,label.rect.size)
 		canvas.draw_line(inverse*(label.rect.position+label.rect.size*.5),inverse*label.anchor,Color(.75,.7,.5,.4),1)
 		canvas.draw_rect(rect,Color(.06,.1,.08,.85))
-		canvas.draw_string(ThemeDB.fallback_font,rect.position+Vector2(0,16),label.enemy.actor.get_meta("tactical_name",DATA.get(label.enemy.role,DATA.enforcer).name),HORIZONTAL_ALIGNMENT_CENTER,160,14,Color("dfc9a0"))
+		canvas.draw_string(Typography.BODY_FONT,rect.position+Vector2(0,16),label.enemy.actor.get_meta("tactical_name",DATA.get(label.enemy.role,DATA.enforcer).name),HORIZONTAL_ALIGNMENT_CENTER,160,Typography.LABEL,Color("dfc9a0"))
 	for e in game.enemies:
 		if not e.actor.visible: continue
 		var p: Vector2=e.actor.position

@@ -1,4 +1,5 @@
 extends CharacterBody2D
+const Typography=preload("res://scripts/ui_theme.gd")
 
 var kind := "knight"
 var direction := "right"
@@ -32,7 +33,7 @@ var notice_time := 0.0
 const DIRECTIONS := ["right","southeast","down","southwest","left","northwest","up","northeast"]
 
 func _ready() -> void:
-	sprite=AnimatedSprite2D.new();sprite.centered=false;add_child(sprite)
+	sprite=AnimatedSprite2D.new();sprite.centered=false;sprite.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;add_child(sprite)
 	shape=CollisionShape2D.new();var circle:=CircleShape2D.new();circle.radius=12;shape.shape=circle;add_child(shape)
 	configure()
 
@@ -130,6 +131,6 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	draw_set_transform(Vector2(0,2),0,Vector2(1,0.3));draw_circle(Vector2.ZERO,18,Color(0.02,0.05,0.04,0.4));draw_set_transform(Vector2.ZERO)
 	if kind=="enemy" and not dying:
-		if notice_time>0: draw_string(ThemeDB.fallback_font,Vector2(-4,-94),"!",HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color("ffe3a1"))
+		if notice_time>0: draw_string(Typography.BODY_FONT,Vector2(-4,-94),"!",HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color("ffe3a1"))
 		if authored: draw_arc(Vector2.ZERO,23,0,TAU,24,Color("c69850"),2)
 		draw_rect(Rect2(-21,-80,42,5),Color("251c21"));draw_rect(Rect2(-20,-79,40*maxf(health,0)/max_health,3),Color("ba6450"))

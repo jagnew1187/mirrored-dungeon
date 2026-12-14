@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    name: Verify preserved primary and isolated playtest
+    name: Verify CITY-01 primary and isolated playtest
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -39,8 +39,8 @@ jobs:
           site = pathlib.Path('web')
           manifest = json.loads((site / 'release-manifest.json').read_text())
           info = json.loads((site / 'build-info.json').read_text())
-          assert manifest['release'] == info['pass'] == 'TC-03'
-          assert 'TC-03' in (pathlib.Path('godot-poc/scripts/interface.gd')).read_text()
+          assert manifest['release'] == info['pass'] == 'CITY-01'
+          assert 'CITY-01' in (pathlib.Path('godot-poc/scripts/interface.gd')).read_text()
           assert set(p.name for p in site.iterdir() if p.is_file()) == set(manifest['files']) | {'release-manifest.json'}
           assert set(p.name for p in site.iterdir() if p.is_dir()) == {'experiments'}
           for name, record in manifest['files'].items():
@@ -58,7 +58,9 @@ jobs:
           assert digest == manifest['sourceSha256'] == info['sourceSha256']
           assert (site / 'index.wasm').read_bytes()[:4] == b'\0asm'
           assert (site / info['mainPack']).stat().st_size > 1000000
-          assert 'TC-03' in (site / 'index.html').read_text()
+          assert 'CITY-01' in (site / 'index.html').read_text()
+          assert hashlib.sha256((site / info['mainPack']).read_bytes()).hexdigest() == info['packSha256']
+          assert info['mainPack'] in (site / 'index.html').read_text()
           experiment = site / 'experiments' / 'tc03'
           test_manifest = json.loads((experiment / 'release-manifest.json').read_text())
           test_info = json.loads((experiment / 'build-info.json').read_text())
@@ -77,7 +79,7 @@ jobs:
           assert 'TC-03.5 Playtest' in html
           assert config['persistentPaths'] == ['/userfs/godot/app_userdata/Mirrored Dungeon TC-03.5 Playtest']
           assert config['mainPack'] == test_info['mainPack']
-          print('Verified unchanged primary TC-03 and isolated TC-03.5 playtest.')
+          print('Verified primary CITY-01 and isolated TC-03.5 playtest.')
           PY
       - name: Upload playable Web build
         uses: actions/upload-pages-artifact@v4
@@ -99,7 +101,7 @@ jobs:
     steps:
       - name: Configure existing Pages site
         uses: actions/configure-pages@v5
-      - name: Deploy preserved primary and isolated TC-03.5
+      - name: Deploy CITY-01 primary and isolated TC-03.5
         id: deployment
         uses: actions/deploy-pages@v4
 

@@ -5,6 +5,8 @@ var bounds := Vector2(1152,720)
 var spawn := Vector2(420,520)
 var solids: Array[Rect2] = []
 var points: Array[Dictionary] = []
+var wayposts:Array[Node2D]=[]
+var locations:Array[Dictionary]=[]
 var routes: Array = []
 var actors: Node2D
 var grid := AStarGrid2D.new()
@@ -35,7 +37,10 @@ func _ready() -> void:
 
 func prop(kind: String, p: Vector2, size: Vector2, label := "", color := Color("52655d")) -> void:
 	var item := Node2D.new(); item.set_script(load("res://scripts/prop.gd"))
+	if (kind in ["house","checkpoint","tent","pavilion"] or kind.begins_with("city_")) and not label.is_empty() and not "future" in label:
+		locations.append({"id":kind+str(p),"name":label,"pos":p,"kind":"place"})
 	item.kind = kind; item.position = p; item.footprint = size; item.title = label; item.tint = color
+	if kind in ["checkpoint","palisade"]: item.set_meta("road_exception","occupation checkpoint")
 	actors.add_child(item)
 	solids.append(Rect2(p-Vector2(size.x/2,size.y),size))
 
@@ -64,12 +69,17 @@ func point(id: String, label: String, p: Vector2, kind: String, text: String, ta
 		var link: Dictionary=preload("res://scripts/map_transitions.gd").LINKS.get(area_id,{}).get(id,{})
 		entry.destination_entrance=link.get("entrance","")
 	points.append(entry)
+	if kind=="exit" or id=="we03-return":
+		var sign:=preload("res://scripts/waypost.gd").new()
+		sign.setup(area_id,entry)
+		actors.add_child(sign)
+		wayposts.append(sign)
 	if kind in ["mara","boy","anja","oren","ves"]:
 		var actor := CharacterBody2D.new(); actor.set_script(load("res://scripts/actor.gd")); actor.kind=kind;actor.position=p;actors.add_child(actor)
 
 func build_camp() -> void:
 	spawn=Vector2(510,575)
-	routes = [[Vector2(510,720),Vector2(530,600),Vector2(650,530),Vector2(720,490)],[Vector2(680,510),Vector2(900,520),Vector2(1090,510)]]
+	routes = [[Vector2(510,720),Vector2(510,600),Vector2(650,530),Vector2(720,490)],[Vector2(680,510),Vector2(900,530),Vector2(1152,530)]]
 	prop("tent",Vector2(250,295),Vector2(210,100),"Refuge tents")
 	prop("pavilion",Vector2(865,325),Vector2(230,100),"Vigil pavilion")
 	prop("fire",Vector2(710,465),Vector2(80,35))
@@ -88,7 +98,7 @@ func build_camp() -> void:
 
 func build_road() -> void:
 	bounds=Vector2(3072,2112);spawn=Vector2(180,1730)
-	routes=[[spawn,Vector2(780,1500),Vector2(1500,1250),Vector2(2300,850),Vector2(2700,530)], [Vector2(780,1500),Vector2(650,650),Vector2(1500,650),Vector2(2300,850)], [Vector2(1500,1250),Vector2(2600,1650),Vector2(2880,1750)]]
+	routes=[[spawn,Vector2(780,1500),Vector2(1500,1250),Vector2(2300,850),Vector2(2700,530)], [Vector2(780,1500),Vector2(650,650),Vector2(1500,650),Vector2(2300,850)], [Vector2(1500,1250),Vector2(2600,1650),Vector2(2780,1760),Vector2(3072,1760)],[Vector2(0,1760),Vector2(180,1730)]]
 	prop("house",Vector2(2700,380),Vector2(310,145),"Seized Mill",Color("5b6555"))
 	prop("cross",Vector2(650,560),Vector2(24,24),"Pilgrim's Cross")
 	prop("crate",Vector2(2410,490),Vector2(80,50))
@@ -104,17 +114,7 @@ func build_road() -> void:
 	point("cross","Pilgrim's Cross",Vector2(650,640),"landmark","The north trail rejoins the road near the seized mill. The southeast fork leads to Bannerfall.")
 
 func build_town() -> void:
-	bounds=Vector2(2112,1536);spawn=Vector2(190,1200)
-	routes=[[Vector2(100,1200),Vector2(1000,1200),Vector2(1000,400)],[Vector2(350,750),Vector2(1800,750)]]
-	prop("checkpoint",Vector2(350,1120),Vector2(230,100),"Occupation checkpoint",Color("73484b"))
-	prop("house",Vector2(630,620),Vector2(300,180),"Anja's bakery",Color("886347"))
-	prop("house",Vector2(1430,620),Vector2(350,200),"Oren's smithy",Color("4b626a"))
-	prop("house",Vector2(650,1050),Vector2(260,130),"Ration house")
-	prop("house",Vector2(1520,1110),Vector2(330,160),"Town residences",Color("75604f"))
-	prop("house",Vector2(1200,300),Vector2(300,150),"North district · future connection")
-	prop("crate",Vector2(1190,910),Vector2(100,55))
-	prop("gate",Vector2(190,1110),Vector2(65,110),"West gate")
-	prop("gate",Vector2(190,1450),Vector2(65,110))
+	preload("res://scripts/city.gd").build(self)
 	point("anja","Anja",Vector2(650,700),"anja","The occupation took our flour. If you clear the mill patrol and recover the sacks, we can share bread again.")
 	point("oren","Oren",Vector2(1410,720),"oren","I used to forge their weapons. Now I mend doors. A town needs room for people and carts, not just soldiers.")
 	point("ves","Ves",Vector2(390,1200),"ves","Papers, please. Keep to the square. I keep a second ledger, where the missing names are safe.")
@@ -155,13 +155,9 @@ func road_distance(p: Vector2) -> float:
 		for i in range(1,road.size()): distance=minf(distance,p.distance_to(Geometry2D.get_closest_point_to_segment(p,road[i-1],road[i])))
 	return distance
 
-func _draw() -> void:
-	for p in points:
-		if p.kind=="exit": draw_string(ThemeDB.fallback_font,p.pos+Vector2(-90,32),p.name,HORIZONTAL_ALIGNMENT_CENTER,180,18,Color("f0ddb0"))
-
 func build_ground() -> void:
 	var ground:=ColorRect.new();ground.size=bounds;ground.z_index=-10;ground.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var material:=ShaderMaterial.new();material.shader=load("res://scripts/ground.gdshader")
+	var material:=ShaderMaterial.new();material.shader=preload("res://scripts/city_ground.gdshader") if area_id=="bannerfall" else load("res://scripts/ground.gdshader")
 	ground_material=material
 	material.set_shader_parameter("floor_variant",game.get("floor_variant") if game.get("floor_variant")!=null else 0)
 	material.set_shader_parameter("map_size",bounds);material.set_shader_parameter("camp",area_id=="vigil")
@@ -169,6 +165,20 @@ func build_ground() -> void:
 	var segments:=PackedVector4Array()
 	for road in routes:
 		for i in range(1,road.size()): segments.append(Vector4(road[i-1].x,road[i-1].y,road[i].x,road[i].y))
+	if area_id=="bannerfall":
+		const City=preload("res://scripts/city.gd")
+		assert(City.STREETS.size()<=24)
+		var widths:=PackedFloat32Array()
+		for street in City.STREETS: widths.append(street[4])
+		while widths.size()<24:
+			widths.append(-9999)
+			segments.append(Vector4.ZERO)
+		material.set_shader_parameter("widths",widths)
+		material.set_shader_parameter("streets",segments)
+		material.set_shader_parameter("plaza",Vector4(City.SQUARE.position.x,City.SQUARE.position.y,City.SQUARE.end.x,City.SQUARE.end.y))
+		ground.material=material
+		add_child(ground)
+		return
 	material.set_shader_parameter("count",segments.size())
 	while segments.size()<16: segments.append(Vector4.ZERO)
 	material.set_shader_parameter("segments",segments);ground.material=material;add_child(ground)

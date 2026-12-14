@@ -1,16 +1,15 @@
 {
   "game": "Mirrored Dungeon",
-  "release": "TC-03 Tactical Combat",
-  "pass": "TC-03",
+  "release": "CITY-01 Bannerfall",
+  "pass": "CITY-01",
   "godot": "4.7.2",
-  "sourceSha256": "613877942167d8c9e24f4424d13fd19660ce6dd0e2eb3b02550775825fab95c9",
-  "mainPack": "tc03-114d24be5f3f.pck",
-  "packSha256": "114d24be5f3f08098c4d156647248f3f08bb6f60f04f49cc2832b2d1c3c42f6a",
+  "sourceSha256": "b975efd8c9b5571558a2a6ea22263332aa651a2549953639bd8dbb71db2ec78e",
+  "mainPack": "city01-23996004ea7e.pck",
+  "packSha256": "23996004ea7ed5820dc830e4dadbae581dfe7640b8bf62bee83cf4c1818d9b35",
   "features": [
-    "Visible elite awareness before engagement",
-    "Contextual Warden attack selection",
-    "Hazard warnings and desktop repeat-click movement",
-    "Corrected HUD restoration and close-contact movement",
-    "RC9 rendering, inventory and ordinary real-time combat preserved"
+    "Bannerfall streets and Market Square",
+    "Forced perspective and roof occlusion",
+    "Civilian schedules and contextual signage",
+    "Separate CITY-01 campaigns"
   ]
 }

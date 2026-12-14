@@ -25,7 +25,7 @@ func interaction_action(point: Dictionary) -> String:
 		"stash": return "Open Stash"
 		"management": return "Shop"
 		"quest": return "Inspect"
-		"mara", "boy", "anja", "oren", "ves": return "Talk"
+		"mara", "boy", "anja", "oren", "ves", "civilian": return "Talk"
 	return "Inspect"
 func zoom_for(extent: Vector2, bounds: Vector2) -> float:
 	return maxf(ZOOM[profile], maxf(extent.x / bounds.x, extent.y / bounds.y))

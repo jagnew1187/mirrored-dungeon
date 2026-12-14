@@ -1,4 +1,5 @@
 extends Control
+const Palette=preload("res://scripts/ui_theme.gd")
 ## Read-only presentation of existing ability state. No effects or timers live here.
 var game: Node
 var buttons: Dictionary={}
@@ -19,7 +20,7 @@ func _ready() -> void:
 	detail=PanelContainer.new();detail.mouse_filter=Control.MOUSE_FILTER_STOP
 	var frame=preload("res://scripts/ui_theme.gd").panel(Color("151c20"),10);frame.set_border_width_all(1)
 	detail.add_theme_stylebox_override("panel",frame);add_child(detail)
-	words=Label.new();words.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;words.add_theme_font_size_override("font_size",14);detail.add_child(words);detail.hide()
+	words=Label.new();words.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;words.add_theme_font_size_override("font_size",Palette.LABEL);detail.add_child(words);detail.hide()
 
 func snapshot() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]

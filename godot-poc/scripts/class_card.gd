@@ -16,7 +16,7 @@ func _ready() -> void:
 	var model=preload("res://scripts/campaign.gd").new();model.fresh(kind)
 	var values: Array=[kind.capitalize(),"%d health"%model.stats().hp,{"knight":"Sword & shield","mage":"Arcane bolt","rogue":"Thrown daggers"}[kind],{"knight":"Guard incoming blows and cleave nearby foes.","mage":"Burst at close range or focus a powerful bolt.","rogue":"Evade danger and throw paired daggers."}[kind]]
 	for i in range(values.size()):
-		var label:=Label.new();label.text=values[i];label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;label.add_theme_font_size_override("font_size",18 if i==0 else 13);label.add_theme_color_override("font_color",Palette.GOLD if i==0 else Palette.PAPER);words.add_child(label)
+		var label:=Label.new();label.text=values[i];label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;label.add_theme_font_size_override("font_size",Palette.ENVIRONMENT if i==0 else Palette.LABEL);label.add_theme_color_override("font_color",Palette.GOLD if i==0 else Palette.PAPER);words.add_child(label)
 	for node in find_children("*","Control",true,false): node.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	refresh()
 func refresh() -> void:

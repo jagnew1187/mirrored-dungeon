@@ -17,6 +17,7 @@ var status_strip: Control
 var minimap: Control
 var status: Label
 var health: ProgressBar
+var hint:=preload("res://scripts/world_hint.gd").new()
 var toast: Label
 var attack_button: Button
 var ability_buttons: Array[Button]=[]
@@ -49,6 +50,7 @@ var layout_count:=0
 var target_label: Label
 var character_button: Button
 var interact_button: Button
+var civilian_dialogue:=false
 var bubble: Label
 var bubble_position:=Vector2.ZERO
 var bubble_time:=0.0
@@ -98,8 +100,8 @@ func _ready() -> void:
 	attack_button=Button.new();attack_button.focus_mode=Control.FOCUS_NONE;attack_button.button_down.connect(func():game.attack_held=true;game.request_attack());attack_button.button_up.connect(func():game.attack_held=false);root.add_child(attack_button);add_combat_face(attack_button,-1)
 	for i in range(2):
 		var button:=Button.new();button.focus_mode=Control.FOCUS_NONE;button.pressed.connect(func():game.abilities.activate(i));root.add_child(button);ability_buttons.append(button);add_combat_face(button,i)
-	controls=Label.new();controls.text="WASD / arrows · Move\nC / I · Character   J · Journal   E · Interact";controls.add_theme_font_size_override("font_size",14);root.add_child(controls)
-	objective_label=Label.new();objective_label.add_theme_font_size_override("font_size",15);objective_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;root.add_child(objective_label)
+	controls=Label.new();controls.text="WASD / arrows · Move\nC / I · Character   J · Journal   E · Interact";controls.add_theme_font_size_override("font_size",Palette.LABEL);root.add_child(controls)
+	objective_label=Label.new();objective_label.add_theme_font_size_override("font_size",Palette.TOOLTIP);objective_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;root.add_child(objective_label)
 	target_label=Label.new();target_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;target_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;target_label.add_theme_color_override("font_color",Palette.GOLD);root.add_child(target_label)
 	toast=Label.new();toast.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;toast.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;toast.add_theme_color_override("font_color",Palette.GOLD);root.add_child(toast)
 	for label in [controls,objective_label,target_label,toast]:
@@ -110,7 +112,7 @@ func _ready() -> void:
 	scroll=ScrollContainer.new();scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;column.add_child(scroll);scroll.get_v_scroll_bar().value_changed.connect(inventory_gesture.scrolled)
 	content=VBoxContainer.new();content.size_flags_horizontal=Control.SIZE_EXPAND_FILL;scroll.add_child(content)
 	tooltip_panel=PanelContainer.new();tooltip_panel.custom_minimum_size.y=56;tooltip_panel.add_theme_stylebox_override("panel",Palette.panel(Color("11151a"),8,Color("535548")));column.add_child(tooltip_panel)
-	tooltip_label=Label.new();tooltip_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;tooltip_label.add_theme_font_size_override("font_size",14);tooltip_panel.add_child(tooltip_label)
+	tooltip_label=Label.new();tooltip_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;tooltip_label.add_theme_font_size_override("font_size",Palette.LABEL);tooltip_panel.add_child(tooltip_label)
 	footer=HBoxContainer.new();column.add_child(footer)
 	save_warning=Label.new();save_warning.add_theme_color_override("font_color",Color("ffb9a2"));root.add_child(save_warning)
 	var pad:=Node2D.new();pad.set_script(load("res://scripts/touch_pad.gd"));pad.game=game;add_child(pad)
@@ -119,6 +121,7 @@ func _ready() -> void:
 	bubble=Label.new();bubble.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;bubble.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;bubble.add_theme_stylebox_override("normal",Palette.panel(Palette.INK,8));bubble.mouse_filter=Control.MOUSE_FILTER_IGNORE;root.add_child(bubble);bubble.hide()
 	status_strip=Control.new();status_strip.set_script(load("res://scripts/status_strip.gd"));status_strip.game=game;root.add_child(status_strip)
 	minimap=Control.new();minimap.set_script(load("res://scripts/local_minimap.gd"));minimap.game=game;root.add_child(minimap)
+	hint.ui=self;hint.game=game;add_child(hint)
 	get_viewport().size_changed.connect(request_relayout);relayout()
 
 func sync_gameplay_visibility() -> void:
@@ -158,6 +161,7 @@ func relayout() -> void:
 	if page_id=="dialogue":
 		var phone_landscape: bool=game.presentation.profile=="Phone" and ui_size.y<500
 		window.size=Vector2(minf(920,ui_size.x-24),ui_size.y*(.55 if phone_landscape else (.33 if ui_size.x>=900 else (.55 if ui_size.y<500 else .45))))
+		if civilian_dialogue: window.size.y=minf(ui_size.y-24,maxf(window.size.y,276))
 		window.position=Vector2((ui_size.x-window.size.x)/2,ui_size.y-window.size.y-12)
 	hud.position=Vector2(18,16);hud.size=Vector2(minf(328,ui_size.x*.43),104)
 	configure_hud(game.presentation.profile=="Phone")
@@ -226,7 +230,7 @@ func layout_navigation() -> void:
 		menu_button.size=Vector2(utility_width,hit_height);character_button.size=Vector2(utility_width,hit_height)
 		menu_button.position=tray_origin;character_button.position=tray_origin+Vector2(utility_width+4,0)
 		for button in [menu_button,character_button]:
-			button.add_theme_font_size_override("font_size",12 if game.presentation.touch_mode else 11)
+			button.add_theme_font_size_override("font_size",Palette.META)
 			for state in ["normal","hover","pressed","disabled"]:
 				var box: StyleBoxFlat=button.get_theme_stylebox(state).duplicate()
 				box.content_margin_left=3;box.content_margin_right=3
@@ -311,7 +315,7 @@ func refresh_prompts() -> void:
 	sync_gameplay_visibility()
 
 func text(value: String, size:=18, color: Color=Palette.PAPER) -> Label:
-	var label:=Label.new();label.text=value;label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;label.add_theme_font_size_override("font_size",size);label.add_theme_color_override("font_color",color);content.add_child(label);return label
+	var label:=Label.new();label.text=value;label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;Palette.style_text(label,size);label.add_theme_color_override("font_color",color);content.add_child(label);return label
 func option(value: String, action: Callable, disabled:=false) -> Button:
 	var button:=Button.new();button.text=value;button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;button.custom_minimum_size.y=52;button.disabled=disabled;button.pressed.connect(action);content.add_child(button);return button
 func footer_button(value: String, action: Callable) -> Button:
@@ -382,15 +386,19 @@ func page(id: String) -> void:
 	clear(id)
 	match id:
 		"title":
-			text("A G N E W   F O R G E",14,Palette.MUTED);text("MIRRORED DUNGEON · TC-03 · 11.5 RC9 baseline",32,Palette.PAPER);text("T H E   L A S T   V I G I L",16,Palette.GOLD)
-			text("A refuge in the shadow of occupation.",18,Palette.MUTED)
+			text("A G N E W   F O R G E",Palette.META,Palette.MUTED)
+			text("Mirrored Dungeon",Palette.TITLE,Palette.PAPER)
+			text("T H E   L A S T   V I G I L",Palette.LABEL,Palette.GOLD)
+			text("CITY-01   \u00b7   Separate saves",Palette.TOOLTIP,Palette.MUTED)
 			var has_save: bool=sorted_slots().any(func(e):return not e.record.is_empty())
 			option("Continue",continue_latest,not has_save);option("New Campaign",func():page("characters"));option("Load Campaign",func():slot_page=0;page("slots"));option("Settings",func():page("settings"))
 			footer_button("Quit",func():page("quit"))
-			if game.has_method("prototype_visit") and not game.started: option("TC-03 · Mirror Warden trial",game.prototype_visit)
+			if game.has_method("city_visit") and not game.started: option("Explore Bannerfall",game.city_visit)
+			if game.has_method("prototype_visit") and not game.started: option("CITY-01 · Living World Walk",game.prototype_visit)
 		"pause":
 			title_header("THE LAST VIGIL","World paused · your road can wait.")
 			option("Resume",close);row_buttons(["Character","Inventory","Journal"],[func():character("Equipment"),func():inventory("inventory"),func():page("journal")])
+			if game.has_method("show_seed_details"): option("World details",game.show_seed_details)
 			if game.has_method("cycle_floor"): option("TC-03 floor: "+["Original","A +25%","B +50%","C Irregular"][game.floor_variant],func():game.cycle_floor();page("pause"))
 			option("Party roster",party_menu);option("Settings",func():page("settings"));option("Save Campaign",func():game.persist();text("Saved at your safe refuge." if game.campaign.error.is_empty() else game.campaign.error,16))
 			option("Return to Vigil",func():game.enter_area("vigil");close());footer_button("Return to Title",return_title);footer_button("Resume",close)
@@ -425,10 +433,11 @@ func build_creation() -> void:
 	creation_name.focus_entered.connect(func():scroll.ensure_control_visible(creation_name))
 	creation_name.text_submitted.connect(func(_value):creation_name.release_focus())
 	content.add_child(creation_name)
+	if game.has_method("add_seed_input"): game.add_seed_input(content,scroll)
 	for kind in ["knight","mage","rogue"]:
 		var card:=Button.new();card.set_script(load("res://scripts/class_card.gd"));card.kind=kind;card.chosen=kind==creation_class;card.pressed.connect(func():choose_creation_class(kind));content.add_child(card);creation_cards.append(card)
-	var back:=footer_button("Back",func():page("title"));back.add_theme_font_size_override("font_size",14)
-	creation_begin=footer_button("Begin Campaign",begin_creation);creation_begin.add_theme_font_size_override("font_size",14);creation_begin.clip_text=true
+	var back:=footer_button("Back",func():page("title"));back.add_theme_font_size_override("font_size",Palette.LABEL)
+	creation_begin=footer_button("Begin Campaign",begin_creation);creation_begin.add_theme_font_size_override("font_size",Palette.LABEL);creation_begin.clip_text=true
 	creation_begin.add_theme_stylebox_override("normal",Palette.panel(Color("403522"),8,Color("e5c47b")))
 	call_deferred("relayout")
 
@@ -438,6 +447,7 @@ func choose_creation_class(kind: String) -> void:
 
 func begin_creation() -> void:
 	if page_id!="characters" or creation_begin.disabled: return
+	if game.has_method("validate_seed_input") and not game.validate_seed_input(): return
 	creation_begin.disabled=true
 	if is_instance_valid(creation_name): creation_name.release_focus()
 	game.select_class(creation_class);close()
@@ -512,7 +522,7 @@ func equipment_card(slot_name: String) -> Button:
 	var model=sheet_model()
 	var id: String=model.data.equipped.get(slot_name,"")
 	var button:=Button.new();button.name="Slot_"+slot_name;button.custom_minimum_size=Vector2(100 if window.size.x<650 else 150,52);button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	button.add_theme_font_size_override("font_size",13)
+	button.add_theme_font_size_override("font_size",Palette.META)
 	button.alignment=HORIZONTAL_ALIGNMENT_LEFT
 	var quiet:=StyleBoxEmpty.new();quiet.content_margin_left=4;quiet.content_margin_right=4;button.add_theme_stylebox_override("normal",quiet)
 	button.text=model.Gear.LABELS[slot_name]+"\n"+(model.Gear.ITEMS[id].name if not id.is_empty() else "Empty")
@@ -604,7 +614,7 @@ func build_inventory() -> void:
 	var display_capacity: int=capacity if bag_filter.is_empty() and not compatible_only else view.size()
 	bag_page=clampi(bag_page,0,maxi(0,ceili(display_capacity/12.0)-1))
 	for cell in range(bag_page*12,mini(display_capacity,bag_page*12+12)):
-		var button:=Button.new();button.custom_minimum_size=Vector2(98,84);button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;button.add_theme_font_size_override("font_size",14);grid.add_child(button)
+		var button:=Button.new();button.custom_minimum_size=Vector2(98,84);button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;button.add_theme_font_size_override("font_size",Palette.LABEL);grid.add_child(button)
 		if cell>=view.size(): button.text="—\nEmpty";button.disabled=true;continue
 		var index: int=view[cell]
 		var id: String=list[index] if bag_mode=="shop" else list[index].id;var item: Dictionary=model.Gear.ITEMS[id]
@@ -627,14 +637,15 @@ func build_inventory() -> void:
 func dialogue(p: Dictionary, body: String, choices: Array=[]) -> void:
 	if choices.is_empty() and body.length()<130 and p.get("kind","")=="boy":
 		bubble.text=str(p.name)+"\n"+body;bubble_position=p.pos;bubble_time=5;return
+	civilian_dialogue=p.get("kind","")=="civilian"
 	clear("dialogue");veil.hide();relayout()
 	var line:=HBoxContainer.new();line.add_theme_constant_override("separation",12);content.add_child(line)
 	var portrait_path: String="res://assets/"+str(p.get("kind",""))+"_portrait.png"
 	if ResourceLoader.exists(portrait_path):
 		var portrait:=TextureRect.new();portrait.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;portrait.texture=load(portrait_path);portrait.custom_minimum_size=Vector2(56,64);portrait.size_flags_vertical=Control.SIZE_SHRINK_BEGIN;portrait.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;portrait.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;line.add_child(portrait)
 	var words:=VBoxContainer.new();words.size_flags_horizontal=Control.SIZE_EXPAND_FILL;line.add_child(words)
-	var speaker:=Label.new();speaker.text=p.name;speaker.add_theme_font_size_override("font_size",18);speaker.add_theme_color_override("font_color",Palette.GOLD);words.add_child(speaker)
-	var speech:=Label.new();speech.text=body;speech.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;speech.add_theme_font_size_override("font_size",16);speech.size_flags_horizontal=Control.SIZE_EXPAND_FILL;words.add_child(speech)
+	var speaker:=Label.new();speaker.text=p.name;speaker.theme_type_variation="SectionHeading";speaker.add_theme_color_override("font_color",Palette.GOLD);words.add_child(speaker)
+	var speech:=Label.new();speech.text=body;speech.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;speech.theme_type_variation="Dialogue";speech.size_flags_horizontal=Control.SIZE_EXPAND_FILL;words.add_child(speech)
 	for choice in choices:
 		var button:=option(choice.label,func():
 			if choice.get("action") is Callable: choice.action.call()
@@ -674,8 +685,9 @@ func _process(delta: float) -> void:
 		if not is_instance_valid(game.target) and nearby.get("kind","")=="exit": update_label(target_label,str(nearby.name)+"\n"+game.presentation.action_prompt("Travel","E"))
 		toast_time=maxf(0,toast_time-delta)
 	if toast_time<=0: toast.text=""
-func occlusion_rects() -> Array[Rect2]:
+func occlusion_rects(include_hint:=true) -> Array[Rect2]:
 	var result: Array[Rect2]=[]
+	if include_hint and hint.visible: result.append(hint.get_global_rect())
 	if minimap.visible: result.append(minimap.get_global_rect())
 	for control in [hud,objective_label,target_label,menu_button,character_button,interact_button,attack_button,controls]+ability_buttons:
 		if control.visible: result.append(control.get_global_rect().grow(4))
@@ -739,7 +751,7 @@ func build_item_popup() -> void:
 	popup_scroll=ScrollContainer.new();popup_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;popup_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;box.add_child(popup_scroll)
 	var body:=VBoxContainer.new();body.size_flags_horizontal=Control.SIZE_EXPAND_FILL;popup_scroll.add_child(body)
 	popup_icon=TextureRect.new();popup_icon.custom_minimum_size=Vector2(64,64);popup_icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;popup_icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;popup_icon.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;body.add_child(popup_icon)
-	popup_label=RichTextLabel.new();popup_label.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;popup_label.fit_content=true;popup_label.scroll_active=false;popup_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;popup_label.add_theme_font_size_override("normal_font_size",14);body.add_child(popup_label)
+	popup_label=RichTextLabel.new();popup_label.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;popup_label.fit_content=true;popup_label.scroll_active=false;popup_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;popup_label.add_theme_font_size_override("normal_font_size",Palette.TOOLTIP);body.add_child(popup_label)
 	for i in range(12):
 		var button:=Button.new();button.custom_minimum_size.y=52;button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;button.pressed.connect(func():popup_callbacks[i].call());body.add_child(button);popup_actions.append(button);popup_callbacks.append(func():pass);button.hide()
 		if i==0: body.move_child(button,1)

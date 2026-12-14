@@ -1,5 +1,5 @@
 extends RefCounted
-var path: String="user://interface.cfg"
+var path: String="user://city01-local/interface.cfg"
 var master:=.8
 var ui_scale:=1.0
 var display:=0

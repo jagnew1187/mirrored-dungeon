@@ -1,4 +1,5 @@
 extends Node2D
+const Typography=preload("res://scripts/ui_theme.gd")
 const Transitions=preload("res://scripts/map_transitions.gd")
 var transition_until:=0.0
 var arrival_exit_suppressed:=""
@@ -111,8 +112,9 @@ func enter_area(id: String, restored_health: float=-1.0, entrance: String="", la
 	if is_instance_valid(overlay): overlay.bubble_time=0
 	abilities.cancel();cancel_approach();enemies.clear();projectiles.clear();numbers.clear();impacts.clear();attack_clock=-1;cooldown=0;attack_buffer=0;attack_held=false
 	action_input_armed=false
-	if is_instance_valid(area): remove_child(area);area.queue_free()
-	area=load("res://scenes/"+id+".tscn").instantiate();add_child(area)
+	if is_instance_valid(area): retire_area(area)
+	area=create_area(id)
+	if area.get_parent()==null: add_child(area)
 	hero=CharacterBody2D.new();hero.set_script(load("res://scripts/actor.gd"));hero.kind=selected;hero.position=area.spawn;hero.max_health=stats.hp;hero.health=stats.hp if id!="road" else minf(previous_health,stats.hp);area.actors.add_child(hero)
 	# Restore before the area-entry autosave can replace persisted health.
 	if restored_health>=0: hero.health=minf(restored_health,hero.max_health)
@@ -129,7 +131,7 @@ func enter_area(id: String, restored_health: float=-1.0, entrance: String="", la
 			if not fallback.is_empty(): hero.position=fallback[0];arrival_positions=fallback
 		transition_until=elapsed+.6
 	camera=Camera2D.new();camera.process_callback=Camera2D.CAMERA2D_PROCESS_PHYSICS;camera.process_physics_priority=100;camera.position_smoothing_enabled=false;camera.position=hero.position;camera.limit_left=0;camera.limit_top=0;camera.limit_right=int(area.bounds.x);camera.limit_bottom=int(area.bounds.y);area.add_child(camera);camera.make_current();update_presentation()
-	if id!="road": campaign.data.checkpoint=id
+	if id in ["vigil","bannerfall"]: campaign.data.checkpoint=id
 	if id=="bannerfall": campaign.add_loot("pilgrim-cache","pilgrim_boots",id,safe_loot_position(Vector2(980,740)))
 	persist()
 	if id=="road":
@@ -140,6 +142,12 @@ func enter_area(id: String, restored_health: float=-1.0, entrance: String="", la
 	area.reset_physics_interpolation()
 	camera.reset_smoothing();camera.force_update_scroll()
 	if is_instance_valid(overlay.minimap): overlay.minimap.refresh()
+
+func create_area(id: String) -> Node2D:
+	return load("res://scenes/"+id+".tscn").instantiate()
+
+func retire_area(previous: Node2D) -> void:
+	remove_child(previous);previous.queue_free()
 
 func spawn_enemy(p: Vector2, id: String, random_population: bool, role := "militia") -> void:
 	var actor:=CharacterBody2D.new();actor.set_script(load("res://scripts/actor.gd"));actor.kind="enemy";actor.role=role;actor.health=enemy_ai.DATA[role].hp;actor.max_health=actor.health;actor.position=p;actor.authored=not random_population;area.actors.add_child(actor);actor.reset_physics_interpolation()
@@ -431,17 +439,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func draw_feedback(canvas: Node2D) -> void:
 	abilities.draw(canvas);enemy_ai.draw(canvas)
-	if is_instance_valid(area) and not menu_open:
-		for p in area.points:
-			if hero.position.distance_to(p.pos)<95 or (not presentation.touch_mode and get_global_mouse_position().distance_to(p.pos+Vector2(0,-24))<45):
-				var ready: bool=hero.position.distance_to(p.pos)<interaction_radius(p)
-				var prompt: String=world_prompt(p,ready)
-				if p.kind=="quest" and not encounter_complete(): prompt=p.name+" · Defeat mill guards"
-				canvas.draw_arc(p.pos,18,0,TAU,20,Color("d8b16a") if ready else Color("7e887d"),1)
-				var label_offset:=Vector2(-125,56 if p.kind=="exit" else 24)
-				if p.kind=="exit": prompt="Walk through to travel" if Transitions.automatic(area.area_id,p) else (presentation.action_prompt("Travel","E") if ready else "Move closer to travel")
-				canvas.draw_string_outline(ThemeDB.fallback_font,p.pos+label_offset,prompt,HORIZONTAL_ALIGNMENT_CENTER,250,16,3,Color("111918"))
-				canvas.draw_string(ThemeDB.fallback_font,p.pos+label_offset,prompt,HORIZONTAL_ALIGNMENT_CENTER,250,16,Color("ecd5a2"))
 	if not menu_open:
 		for id in campaign.data.loot:
 			var drop: Dictionary=campaign.data.loot[id]
@@ -461,7 +458,7 @@ func draw_feedback(canvas: Node2D) -> void:
 			var item: Dictionary=campaign.Gear.ITEMS[label.item]
 			canvas.draw_line(label.pos,label.rect.get_center(),Color("9e956f"),1)
 			canvas.draw_rect(label.rect,Color("14221ff0"))
-			canvas.draw_string(ThemeDB.fallback_font,label.rect.position+Vector2(4,18),loot_prompt(item),HORIZONTAL_ALIGNMENT_CENTER,242,14,overlay.Palette.rarity(item.rarity))
+			canvas.draw_string(Typography.BODY_FONT,label.rect.position+Vector2(4,18),loot_prompt(item),HORIZONTAL_ALIGNMENT_CENTER,242,Typography.LABEL,overlay.Palette.rarity(item.rarity))
 	for p in projectiles:
 		var pos: Vector2=p.pos+Vector2(0,-36)
 		if p.has("muzzle"): pos+=(p.muzzle-Vector2(0,-36))*maxf(0,1-p.travel/70.0)
@@ -486,8 +483,8 @@ func draw_feedback(canvas: Node2D) -> void:
 	for n in numbers:
 		var alpha:=minf(1,n.time/.2)
 		var ink:=Color("a6dcff") if n.get("blocked",false) else Color("f7db9b");ink.a=alpha
-		canvas.draw_string_outline(ThemeDB.fallback_font,n.pos,n.text,HORIZONTAL_ALIGNMENT_CENTER,-1,21,3,Color(0.04,0.06,0.06,alpha))
-		canvas.draw_string(ThemeDB.fallback_font,n.pos,n.text,HORIZONTAL_ALIGNMENT_CENTER,-1,21,ink)
+		canvas.draw_string_outline(Typography.BODY_FONT,n.pos,n.text,HORIZONTAL_ALIGNMENT_CENTER,-1,Typography.COMBAT,Typography.OUTLINE,Color(0.04,0.06,0.06,alpha))
+		canvas.draw_string(Typography.BODY_FONT,n.pos,n.text,HORIZONTAL_ALIGNMENT_CENTER,-1,Typography.COMBAT,ink)
 	if valid_combat_target(target): canvas.draw_arc(target.position,24,0,TAU,32,Color("e8bd6f"),1)
 	if auto_attack and valid_combat_target(engaged_target):
 		canvas.draw_arc(engaged_target.position,28,0,TAU,32,Color("8fbd98") if basic_target_in_range() else Color("b5a47c"),2)

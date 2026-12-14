@@ -13,11 +13,11 @@ var was_active:=false
 var last_layout:=Vector2.ZERO
 const Palette=preload("res://scripts/ui_theme.gd")
 func _ready() -> void:
- add_child(root);root.mouse_filter=Control.MOUSE_FILTER_IGNORE;root.add_child(panel);panel.add_theme_stylebox_override("panel",Palette.panel(Color("101820ef"),8,Color("ab925b")));panel.add_child(box)
- status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;status.add_theme_font_size_override("font_size",14);status.add_theme_color_override("font_color",Color("ecd397"));box.add_child(status)
- message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;message.add_theme_font_size_override("font_size",12);box.add_child(message);box.add_child(grid)
+ root.theme=Palette.build();add_child(root);root.mouse_filter=Control.MOUSE_FILTER_IGNORE;root.add_child(panel);panel.add_theme_stylebox_override("panel",Palette.panel(Color("101820ef"),8,Color("ab925b")));panel.add_child(box)
+ status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;status.add_theme_font_size_override("font_size",Palette.LABEL);status.add_theme_color_override("font_color",Color("ecd397"));box.add_theme_constant_override("separation",4);grid.add_theme_constant_override("h_separation",4);box.add_child(status)
+ message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;message.add_theme_font_size_override("font_size",Palette.META);box.add_child(message);box.add_child(grid)
  for id in ["Move","Confirm","Cancel","Attack","Skills","Guard","Tonic","Clear","End Turn","Pause","Skill 1","Skill 2","Resume","Withdraw","Floor"]:
-  var b:=Button.new();b.text=id;b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;b.custom_minimum_size=Vector2(0,46);b.size_flags_horizontal=Control.SIZE_EXPAND_FILL;b.add_theme_font_size_override("font_size",14);b.add_theme_stylebox_override("normal",Palette.panel(Color("20282c"),4,Color("756344")));b.pressed.connect(func():command(id));grid.add_child(b);buttons[id]=b
+  var b:=Button.new();b.text=id;b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;b.custom_minimum_size=Vector2(0,46);b.size_flags_horizontal=Control.SIZE_EXPAND_FILL;b.add_theme_font_size_override("font_size",Palette.LABEL);b.add_theme_stylebox_override("normal",Palette.panel(Color("20282c"),4,Color("756344")));b.pressed.connect(func():command(id));grid.add_child(b);buttons[id]=b
  root.hide()
 func deactivate() -> void:
  root.hide();touches.clear();skills_open=false;was_active=false
@@ -50,11 +50,11 @@ func refresh() -> void:
  var safe: Rect2=game.presentation.safe_rect(game.get_viewport().get_visible_rect().size)
  var compact: bool=safe.size.x<650
  root.position=safe.position;root.size=safe.size;grid.columns=3 if compact else (10 if safe.size.y<500 else 5)
- status.text="TC-03 · %s · Round %d · Move %.0f · Action %s\nMirror Warden %d / %d · %s"%["PAUSED" if encounter.paused else ("YOUR TURN" if encounter.phase.begins_with("player") else "WARDEN"),encounter.round_number,encounter.movement,"ready" if encounter.action_available else "spent",maxi(0,ceili(encounter.enemy.actor.health)),ceili(encounter.enemy.actor.max_health),encounter.warden_state.to_upper()]
+ status.text="%s · Round %d · Move %.0f · Action %s\nMirror Warden %d / %d · %s"%["PAUSED" if encounter.paused else ("YOUR TURN" if encounter.phase.begins_with("player") else "WARDEN"),encounter.round_number,encounter.movement,"ready" if encounter.action_available else "spent",maxi(0,ceili(encounter.enemy.actor.health)),ceili(encounter.enemy.actor.max_health),encounter.warden_state.to_upper()]
  message.text=encounter.presentation_message()
  var usable: bool=encounter.available()
  for id in buttons:
-  var b: Button=buttons[id];var font_size:=12 if id.begins_with("Skill ") or (not compact and safe.size.y<500) else 14
+  var b: Button=buttons[id];var font_size:=Palette.META if id.begins_with("Skill ") or (not compact and safe.size.y<500) else Palette.LABEL
   if b.get_theme_font_size("font_size")!=font_size: b.add_theme_font_size_override("font_size",font_size)
   b.visible=not encounter.paused and not id in ["Resume","Withdraw","Floor"]
   if skills_open and id in ["Confirm","Cancel"]: b.visible=false

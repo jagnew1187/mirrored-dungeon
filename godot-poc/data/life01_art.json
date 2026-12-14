@@ -1,0 +1,134 @@
+{
+  "guard": {
+    "cell": 80.0,
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "feet": [
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76
+    ],
+    "frames": 4.0,
+    "import_size": 320.0,
+    "source_size": [
+      320,
+      320
+    ]
+  },
+  "merchant": {
+    "cell": 80.0,
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "feet": [
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76
+    ],
+    "frames": 4.0,
+    "import_size": 320.0,
+    "source_size": [
+      320,
+      320
+    ]
+  },
+  "pilgrim": {
+    "cell": 80.0,
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "feet": [
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76
+    ],
+    "frames": 4.0,
+    "import_size": 320.0,
+    "source_size": [
+      320,
+      320
+    ]
+  },
+  "worker": {
+    "cell": 80.0,
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "feet": [
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76,
+      76
+    ],
+    "frames": 4.0,
+    "import_size": 320.0,
+    "source_size": [
+      320,
+      320
+    ]
+  }
+}

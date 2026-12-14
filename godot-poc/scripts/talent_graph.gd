@@ -1,4 +1,5 @@
 extends Control
+const Palette=preload("res://scripts/ui_theme.gd")
 ## Five-node interactive graph; detailed prerequisites remain readable below it.
 var record: Dictionary
 var learned: Callable
@@ -7,7 +8,7 @@ var buttons: Dictionary={}
 func _ready() -> void:
 	custom_minimum_size.y=302;size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	for entry in Classes.nodes(record["class"]):
-		var b:=Button.new();b.name="Talent_"+entry.id;b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;b.add_theme_font_size_override("font_size",14)
+		var b:=Button.new();b.name="Talent_"+entry.id;b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;b.add_theme_font_size_override("font_size",Palette.LABEL)
 		var rank:=int(record.talents.get(entry.id,0));b.text="%s\n%d / %d"%[entry.name,rank,entry.max_rank];b.disabled=not Classes.spend_error(record,entry.id).is_empty()
 		if rank>0: b.add_theme_color_override("font_color",Color("d8b16a"));b.add_theme_color_override("font_disabled_color",Color("ad986b"))
 		b.pressed.connect(func():learned.call(entry.id));add_child(b);buttons[entry.id]=b

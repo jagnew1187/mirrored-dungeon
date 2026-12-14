@@ -114,7 +114,7 @@ func validate(raw: Variant) -> Dictionary:
 	result.loot=result.get("loot",{})
 	for id in result.loot:
 		var drop: Variant=result.loot[id]
-		if not drop is Dictionary or not Gear.ITEMS.has(drop.get("item","")) or not drop.get("area","") in ["road","bannerfall","vigil"]: return {}
+		if not drop is Dictionary or not Gear.ITEMS.has(drop.get("item","")) or not drop.get("area","") in ["road","bannerfall","vigil","we03_wood"]: return {}
 		if not drop.get("x",0) is float and not drop.get("x",0) is int: return {}
 		if not drop.get("y",0) is float and not drop.get("y",0) is int: return {}
 	if not result.get("random_dead",[]) is Array: return {}

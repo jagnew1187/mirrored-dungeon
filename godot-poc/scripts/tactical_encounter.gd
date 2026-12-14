@@ -1,4 +1,5 @@
 extends Node2D
+const Typography=preload("res://scripts/ui_theme.gd")
 var game: Node
 var active:=false
 var paused:=false
@@ -381,7 +382,8 @@ func _draw() -> void:
                 elif game.awareness.actor==e.actor:
                     label="! Aware"
                     draw_circle(e.actor.position+Vector2(0,-105),10+game.awareness.age*5,Color(1,.75,.2,.25))
-                draw_arc(e.actor.position,32,0,TAU,48,Color("d4ae66"),2);draw_string(ThemeDB.fallback_font,e.actor.position+Vector2(-80,-122),label,HORIZONTAL_ALIGNMENT_CENTER,160,14,Color("efce82"))
+                draw_arc(e.actor.position,32,0,TAU,48,Color("d4ae66"),2)
+                if label!="Mirror Warden": draw_string(Typography.BODY_FONT,e.actor.position+Vector2(-80,-122),label,HORIZONTAL_ALIGNMENT_CENTER,160,Typography.LABEL,Color("efce82"))
         return
     draw_arc(navigation.center,navigation.radius,0,TAU,96,Color(.8,.68,.4,.4),2)
     if mode=="move":
@@ -398,7 +400,7 @@ func _draw() -> void:
     if warden_state=="denial": draw_circle(hazard_center,config.patterns.denial.radius,Color(.8,.45,1,.16));draw_arc(hazard_center,config.patterns.denial.radius,0,TAU,48,Color(.8,.5,1,.9),2)
     for zone in hazards:
         draw_circle(zone.center,zone.radius,Color(.9,.3,.8,.45) if hazard_flash>0 else Color(.6,.25,.9,.22));draw_arc(zone.center,zone.radius,0,TAU,48,Color(.85,.55,1,.9),3)
-        draw_string(ThemeDB.fallback_font,zone.center+Vector2(-55,8),"End Turn · %d"%zone.turns,HORIZONTAL_ALIGNMENT_CENTER,110,14,Color(.95,.8,1))
+        draw_string(Typography.BODY_FONT,zone.center+Vector2(-55,8),"End Turn · %d"%zone.turns,HORIZONTAL_ALIGNMENT_CENTER,110,14,Color(.95,.8,1))
     if warden_state=="recovery": draw_arc(enemy.actor.position,36,0,TAU,48,Color(.5,.9,1,.9),3)
     if guarding: draw_arc(game.hero.position,27,0,TAU,40,Color(.5,.8,1,.9),2)
 

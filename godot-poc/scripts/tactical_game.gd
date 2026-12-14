@@ -6,8 +6,9 @@ var tactical=preload("res://scripts/tactical_encounter.gd").new()
 var tc_data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/tactical_encounters.json"))
 func _ready() -> void:
  awareness.game=self;tactical.game=self;abilities=preload("res://scripts/tactical_abilities.gd").new()
- campaign.directory="user://tc01-campaigns"
- super._ready();add_child(tactical);get_window().title="Mirrored Dungeon · TC-03 (RC9 baseline)"
+ DirAccess.make_dir_recursive_absolute("user://city01-local")
+ campaign.directory="user://city01-local/campaigns"
+ super._ready();add_child(tactical);get_window().title="Mirrored Dungeon — CITY-01 Living World"
 func enter_area(id: String, restored_health: float=-1.0, entrance: String="", lateral: float=0.0) -> void:
  awareness.reset()
  if tactical.active: tactical.withdraw(false)

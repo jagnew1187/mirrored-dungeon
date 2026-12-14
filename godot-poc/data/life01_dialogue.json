@@ -1,0 +1,71 @@
+{
+  "merchant": {
+    "base": "I rest by the wagon before taking the road north. There is no sense hurrying past a safe fire.",
+    "rumor": "Beyond Pilgrim's Cross, the northern trail leads into Pilgrim's Wood. The old shrine still marks the way.",
+    "cleared": "Anja has flour again. A road feels different when it carries bread instead of soldiers."
+  },
+  "pilgrim": {
+    "base": "People once left offerings at the old cross. Most have forgotten why. I still stop here.",
+    "rumor": "The shrine in Pilgrim's Wood bears an inscription about the Watchfire relay. Read the stone before following the trail.",
+    "rubbing": "You found the relay inscription. Perhaps the old paths will be remembered after all."
+  },
+  "worker": {
+    "base": "A little work, then back to camp. Timber can wait when the road turns dangerous.",
+    "rumor": "There are old stones beside the woodland outpost. I leave them where they lie."
+  },
+  "traveler": {
+    "base": "I follow the road forks, not the gaps between trees. It takes longer to get lost.",
+    "rumor": "A broken wagon stands off the mill road. Someone came a long way before they stopped there."
+  },
+  "farmer": {
+    "base": "I came into town to tend the stored supplies. Until I can return to the fields, there is work enough here.",
+    "rumor": "Anja's bakery is north of the ration house. Ask her about the flour.",
+    "cleared": "There is bread to share again. I can turn my attention to the next delivery."
+  },
+  "watch": {
+    "base": "Local watch. The teal tabard is ours. I keep an eye on the road; I am not one of the occupation soldiers.",
+    "rumor": "The camp's eastern road reaches Old Mill Road. Pilgrim's Cross stands farther north, beyond the fork."
+  },
+  "explorer": {
+    "base": "I walk out to old landmarks and return by the trail. A familiar shrine makes a good starting point.",
+    "rumor": "My next stop is {destination}, along a real side trail. I can learn more from old stones than from a crowded road."
+  },
+  "danger": "Keep clear of the fighting. We can talk once the road is quiet.",
+  "crossroads": [
+    "Tomas: The northern fork, then?",
+    "Eren: By the Cross. Better a known road."
+  ],
+  "tilda": {
+    "base": "I save the bruised pears for the children.",
+    "rumor": "The empty stand belonged to a family from the mill."
+  },
+  "ida": {
+    "base": "Two onions, if the price holds.",
+    "rumor": "You'll find our looms in the north row."
+  },
+  "wil": {
+    "base": "Oren heats the rims. I fit them while they're hot.",
+    "rumor": "Keep to the alley by the forge for the cart store."
+  },
+  "roan": {
+    "base": "It's a long haul with one good wheel.",
+    "rumor": "Oren's keeping half the carts in town rolling."
+  },
+  "brin": {
+    "base": "Show your seal and keep the cart lane clear.",
+    "rumor": "Ves keeps the ledger at the west gate."
+  },
+  "linn": {
+    "base": "All the white linen gets claimed for bandages.",
+    "rumor": "The well is just south of the stalls."
+  },
+  "sol": {
+    "base": "My number came up too late again.",
+    "rumor": "Anja shares what bread she can.",
+    "cleared": "The loaves are warm again. Take one for the road."
+  },
+  "square": [
+    "Tilda: Four pears for a spool?",
+    "Ida: Three. Keep one for the boy."
+  ]
+}

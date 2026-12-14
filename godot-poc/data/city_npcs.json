@@ -1,0 +1,282 @@
+[
+  {
+    "id": "tilda",
+    "name": "Tilda",
+    "role": "greengrocer",
+    "sprite": "merchant",
+    "region": "bannerfall",
+    "speed": 60,
+    "dialogue": "tilda",
+    "danger": "shelter",
+    "quest_associations": [],
+    "stops": [
+      {
+        "name": "Produce",
+        "pos": [
+          905,
+          678
+        ],
+        "activity": "looking",
+        "duration": 7
+      },
+      {
+        "name": "Fish table",
+        "pos": [
+          1136,
+          723
+        ],
+        "activity": "looking",
+        "duration": 8
+      },
+      {
+        "name": "Cart",
+        "pos": [
+          1192,
+          967
+        ],
+        "activity": "resting",
+        "duration": 9
+      }
+    ]
+  },
+  {
+    "id": "ida",
+    "name": "Ida",
+    "role": "weaver",
+    "sprite": "pilgrim",
+    "region": "bannerfall",
+    "speed": 62,
+    "dialogue": "ida",
+    "danger": "shelter",
+    "quest_associations": [],
+    "stops": [
+      {
+        "name": "Produce",
+        "pos": [
+          961,
+          698
+        ],
+        "activity": "looking",
+        "duration": 8
+      },
+      {
+        "name": "Linen Court",
+        "pos": [
+          646,
+          342
+        ],
+        "activity": "resting",
+        "duration": 9
+      },
+      {
+        "name": "Bakery",
+        "pos": [
+          535,
+          687
+        ],
+        "activity": "looking",
+        "duration": 10
+      }
+    ]
+  },
+  {
+    "id": "wil",
+    "name": "Wil",
+    "role": "wheelwright",
+    "sprite": "worker",
+    "region": "bannerfall",
+    "speed": 64,
+    "dialogue": "wil",
+    "danger": "shelter",
+    "quest_associations": [],
+    "stops": [
+      {
+        "name": "Oren's forge",
+        "pos": [
+          1524,
+          706
+        ],
+        "activity": "working",
+        "duration": 9
+      },
+      {
+        "name": "Workshop",
+        "pos": [
+          1927,
+          675
+        ],
+        "activity": "working",
+        "duration": 10
+      },
+      {
+        "name": "Shed",
+        "pos": [
+          1887,
+          1090
+        ],
+        "activity": "resting",
+        "duration": 11
+      }
+    ]
+  },
+  {
+    "id": "roan",
+    "name": "Roan",
+    "role": "carter",
+    "sprite": "merchant",
+    "region": "bannerfall",
+    "speed": 66,
+    "dialogue": "roan",
+    "danger": "shelter",
+    "quest_associations": [],
+    "stops": [
+      {
+        "name": "Delivery",
+        "pos": [
+          1810,
+          732
+        ],
+        "activity": "looking",
+        "duration": 10
+      },
+      {
+        "name": "Market",
+        "pos": [
+          1210,
+          908
+        ],
+        "activity": "resting",
+        "duration": 11
+      },
+      {
+        "name": "Forge",
+        "pos": [
+          1410,
+          789
+        ],
+        "activity": "looking",
+        "duration": 12
+      }
+    ]
+  },
+  {
+    "id": "brin",
+    "name": "Brin",
+    "role": "inspector",
+    "sprite": "guard",
+    "region": "bannerfall",
+    "speed": 68,
+    "dialogue": "brin",
+    "danger": "alert",
+    "quest_associations": [],
+    "stops": [
+      {
+        "name": "Inspection",
+        "pos": [
+          302,
+          1210
+        ],
+        "activity": "looking",
+        "duration": 11
+      },
+      {
+        "name": "Ration queue",
+        "pos": [
+          697,
+          1192
+        ],
+        "activity": "looking",
+        "duration": 12
+      },
+      {
+        "name": "Gate",
+        "pos": [
+          230,
+          1297
+        ],
+        "activity": "looking",
+        "duration": 7
+      }
+    ]
+  },
+  {
+    "id": "linn",
+    "name": "Linn",
+    "role": "laundress",
+    "sprite": "worker",
+    "region": "bannerfall",
+    "speed": 70,
+    "dialogue": "linn",
+    "danger": "shelter",
+    "quest_associations": [],
+    "stops": [
+      {
+        "name": "Thatcher's Row",
+        "pos": [
+          1555,
+          347
+        ],
+        "activity": "resting",
+        "duration": 12
+      },
+      {
+        "name": "Well",
+        "pos": [
+          1054,
+          962
+        ],
+        "activity": "looking",
+        "duration": 7
+      },
+      {
+        "name": "Wash Lane",
+        "pos": [
+          1270,
+          1431
+        ],
+        "activity": "resting",
+        "duration": 8
+      }
+    ]
+  },
+  {
+    "id": "sol",
+    "name": "Sol",
+    "role": "porter",
+    "sprite": "pilgrim",
+    "region": "bannerfall",
+    "speed": 72,
+    "dialogue": "sol",
+    "danger": "shelter",
+    "quest_associations": [],
+    "stops": [
+      {
+        "name": "Ration house",
+        "pos": [
+          609,
+          1114
+        ],
+        "activity": "looking",
+        "duration": 7
+      },
+      {
+        "name": "Market",
+        "pos": [
+          1060,
+          698
+        ],
+        "activity": "resting",
+        "duration": 8
+      },
+      {
+        "name": "Inn",
+        "pos": [
+          227,
+          686
+        ],
+        "activity": "looking",
+        "duration": 9
+      }
+    ]
+  }
+]

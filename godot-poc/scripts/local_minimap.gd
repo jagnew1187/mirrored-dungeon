@@ -1,4 +1,5 @@
 extends Control
+const Typography=preload("res://scripts/ui_theme.gd")
 ## Cached schematic geometry, not a second camera. All positions are area-local.
 var game: Node
 var cache: Dictionary={}
@@ -58,8 +59,11 @@ func _draw() -> void:
 		draw_line(corner,corner+Vector2(inward.x*8,0),Color("c2a96b"),1)
 		draw_line(corner,corner+Vector2(0,inward.y*8),Color("c2a96b"),1)
 	if geometry.is_empty(): return
-	var title: String={"vigil":"VIGIL","road":"OLD MILL ROAD","bannerfall":"BANNERFALL"}.get(area_id,area_id.to_upper())
-	draw_string(ThemeDB.fallback_font,Vector2(8,12),title,HORIZONTAL_ALIGNMENT_LEFT,size.x-16,9,Color("c5b27d"))
+	var title: String={"we03_wood":"PILGRIM'S WOOD","vigil":"VIGIL","road":"OLD MILL ROAD","bannerfall":"BANNERFALL"}.get(area_id,area_id.to_upper())
+	title=title.capitalize()
+	if Typography.BODY_FONT.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,Typography.BADGE).x>size.x-12:
+		title={"we03_wood":"Wood","road":"Mill Rd","bannerfall":"Town","vigil":"Vigil"}.get(area_id,"")
+	draw_string(Typography.BODY_FONT,Vector2(6,14),title,HORIZONTAL_ALIGNMENT_LEFT,size.x-12,Typography.BADGE,Color("c5b27d"))
 	var rect:=map_rect();draw_rect(rect,Color("29332d"));draw_rect(rect,Color("4d5140"),false,1)
 	for footprint in geometry.footprints:
 		var p:=world_to_map(footprint.position);var end:=world_to_map(footprint.end)
@@ -72,6 +76,12 @@ func _draw() -> void:
 		var p:=world_to_map(exit)
 		draw_rect(Rect2(p-Vector2(3,3),Vector2(6,6)),Color("141c1a"))
 		draw_rect(Rect2(p-Vector2(3,3),Vector2(6,6)),Color("f1d38b"),false,1)
+	if game.has_method("world_state"):
+		for point in game.area.points:
+			if point.kind=="we03" and game.world_state().discoveries.has(point.id):
+				draw_circle(world_to_map(point.pos),3,Color("e5be69"))
+			if point.kind=="procedural" and game.has_method("seeded") and game.seeded() and game.campaign.data.world.discoveries.has(point.id):
+				draw_circle(world_to_map(point.pos),3,Color("e5be69"))
 
 func draw_player() -> void:
 	if geometry.is_empty(): return

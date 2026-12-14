@@ -1,4 +1,5 @@
 extends Control
+const Typography=preload("res://scripts/ui_theme.gd")
 ## Presentation only. The parent Button retains all activation and touch ownership.
 const SYMBOLS={"knight":["sword","shield","cleave"],"mage":["bolt","burst","focus"],"rogue":["dagger","evade","twin"]}
 const LABELS={"knight":["Attack","Guard","Cleave"],"mage":["Attack","Burst","Focus"],"rogue":["Attack","Evade","Twin"]}
@@ -120,13 +121,13 @@ func _draw() -> void:
 		for i in range(33): sector.append(center+Vector2.from_angle(-PI/2+TAU*fraction*i/32)*(radius-3))
 		draw_colored_polygon(sector,Color(0.02,0.025,0.04,.63))
 		draw_arc(center,radius-3,-PI/2,-PI/2+TAU*fraction,33,gold.darkened(.2),1.5,true)
-	var font:=ThemeDB.fallback_font
+	var font:=Typography.BODY_FONT
 	if not icon_only:
 		var label:=short_label()
 		if not game.presentation.touch_mode: label=game.presentation.action_prompt(label,"Space" if primary else ("Q" if slot==0 else "R"))
-		var font_size:=10 if phone else 13
-		if primary and phone: font_size=12
-		while phone and font_size>8 and font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>size.x-8: font_size-=1
+		var font_size:=Typography.BADGE if phone else Typography.LABEL
+		if primary and phone: font_size=Typography.META
+		while phone and font_size>Typography.BADGE and font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>size.x-8: font_size-=1
 		var width:=font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
 		var origin:=Vector2((size.x-width)/2,size.y-9) if phone else Vector2(55,center.y+4)
 		draw_string(font,origin+Vector2(1,1),label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color.BLACK)

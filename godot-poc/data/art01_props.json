@@ -1,0 +1,689 @@
+{
+  "art_version": 1,
+  "props": {
+    "pilgrims_cross": {
+      "id": "pilgrims_cross",
+      "sprite": "res://assets/art01/pilgrims_cross.png",
+      "source_size": [
+        1038,
+        1515
+      ],
+      "source_bbox": [
+        106,
+        77,
+        967,
+        1491
+      ],
+      "scale": 0.07920792079207921,
+      "ground_origin": [
+        552.5,
+        1437
+      ],
+      "footprint": [
+        24,
+        24
+      ],
+      "collision": "preserve_authored",
+      "placement_category": "landmark",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 25.16910891089109,
+      "provenance": "Original built-in image_gen ART-01"
+    },
+    "roadside_shrine": {
+      "id": "roadside_shrine",
+      "sprite": "res://assets/art01/roadside_shrine.png",
+      "source_size": [
+        1086,
+        1448
+      ],
+      "source_bbox": [
+        0,
+        13,
+        1066,
+        1448
+      ],
+      "scale": 0.05574912891986063,
+      "ground_origin": [
+        518.5,
+        1422
+      ],
+      "footprint": [
+        42,
+        12
+      ],
+      "collision": "preserve_authored",
+      "placement_category": "landmark",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 25.314564459930313,
+      "provenance": "Original built-in image_gen ART-01"
+    },
+    "standing_stone": {
+      "id": "standing_stone",
+      "sprite": "res://assets/art01/standing_stone.png",
+      "source_size": [
+        1122,
+        1402
+      ],
+      "source_bbox": [
+        33,
+        61,
+        1086,
+        1402
+      ],
+      "scale": 0.053691275167785234,
+      "ground_origin": [
+        587.0,
+        1296
+      ],
+      "footprint": [
+        40,
+        12
+      ],
+      "collision": "none",
+      "placement_category": "landmark",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 11.030335570469799,
+      "provenance": "Original built-in image_gen ART-01"
+    },
+    "grave_marker": {
+      "id": "grave_marker",
+      "sprite": "res://assets/art01/grave_marker.png",
+      "source_size": [
+        1149,
+        1368
+      ],
+      "source_bbox": [
+        0,
+        21,
+        1097,
+        1336
+      ],
+      "scale": 0.033460076045627375,
+      "ground_origin": [
+        534.0,
+        1156
+      ],
+      "footprint": [
+        26,
+        12
+      ],
+      "collision": "none",
+      "placement_category": "landmark",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 19.59422053231939,
+      "provenance": "Original built-in image_gen ART-01"
+    },
+    "direction_sign": {
+      "id": "direction_sign",
+      "sprite": "res://assets/art01/direction_sign.png",
+      "source_size": [
+        1086,
+        1448
+      ],
+      "source_bbox": [
+        0,
+        41,
+        1035,
+        1432
+      ],
+      "scale": 0.04601006470165349,
+      "ground_origin": [
+        522.0,
+        1327
+      ],
+      "footprint": [
+        33,
+        12
+      ],
+      "collision": "none",
+      "placement_category": "scenery",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 6,
+      "provenance": "Original built-in image_gen ART-01"
+    },
+    "broken_wagon": {
+      "id": "broken_wagon",
+      "sprite": "res://assets/art01/broken_wagon.png",
+      "source_size": [
+        1520,
+        1035
+      ],
+      "source_bbox": [
+        55,
+        51,
+        1519,
+        1035
+      ],
+      "scale": 0.07723577235772358,
+      "ground_origin": [
+        403.5,
+        932
+      ],
+      "footprint": [
+        79,
+        12
+      ],
+      "collision": "none",
+      "placement_category": "scenery",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 6,
+      "provenance": "Original built-in image_gen ART-01"
+    },
+    "stone_altar": {
+      "id": "stone_altar",
+      "sprite": "res://assets/art01/stone_altar.png",
+      "source_size": [
+        1570,
+        1002
+      ],
+      "source_bbox": [
+        73,
+        36,
+        1532,
+        1002
+      ],
+      "scale": 0.045548654244306416,
+      "ground_origin": [
+        775.5,
+        843
+      ],
+      "footprint": [
+        47,
+        12
+      ],
+      "collision": "none",
+      "placement_category": "landmark",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 36.16198757763975,
+      "provenance": "Original built-in image_gen ART-01"
+    },
+    "bedroll_supplies": {
+      "id": "bedroll_supplies",
+      "sprite": "res://assets/art01/bedroll_supplies.png",
+      "source_size": [
+        1651,
+        953
+      ],
+      "source_bbox": [
+        129,
+        31,
+        1621,
+        929
+      ],
+      "scale": 0.0334075723830735,
+      "ground_origin": [
+        798.5,
+        814
+      ],
+      "footprint": [
+        35,
+        12
+      ],
+      "collision": "none",
+      "placement_category": "scenery",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 6,
+      "provenance": "Original built-in image_gen ART-01"
+    },
+    "stone_arch": {
+      "id": "stone_arch",
+      "sprite": "res://assets/arch.png",
+      "source_size": [
+        240,
+        251
+      ],
+      "source_bbox": [
+        0,
+        0,
+        240,
+        251
+      ],
+      "scale": 0.398406374501992,
+      "ground_origin": [
+        125.0,
+        248
+      ],
+      "footprint": [
+        67,
+        12
+      ],
+      "collision": "none",
+      "placement_category": "landmark",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 84.14342629482071,
+      "provenance": "Existing project asset"
+    },
+    "fallen_log": {
+      "id": "fallen_log",
+      "sprite": "res://assets/pass07/log.png",
+      "source_size": [
+        176,
+        88
+      ],
+      "source_bbox": [
+        15,
+        10,
+        166,
+        78
+      ],
+      "scale": 0.4411764705882353,
+      "ground_origin": [
+        103.5,
+        78
+      ],
+      "footprint": [
+        47,
+        12
+      ],
+      "collision": "none",
+      "placement_category": "scenery",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 47.858823529411765,
+      "provenance": "Existing project asset"
+    },
+    "rubble_pile": {
+      "id": "rubble_pile",
+      "sprite": "res://assets/rubble.png",
+      "source_size": [
+        95,
+        100
+      ],
+      "source_bbox": [
+        0,
+        8,
+        95,
+        96
+      ],
+      "scale": 0.3181818181818182,
+      "ground_origin": [
+        45.5,
+        93
+      ],
+      "footprint": [
+        21,
+        12
+      ],
+      "collision": "none",
+      "placement_category": "scenery",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 26.57454545454545,
+      "provenance": "Existing project asset"
+    },
+    "campfire": {
+      "id": "campfire",
+      "sprite": "res://assets/fire.png",
+      "source_size": [
+        192,
+        160
+      ],
+      "source_bbox": [
+        14,
+        0,
+        189,
+        155
+      ],
+      "scale": 0.2709677419354839,
+      "ground_origin": [
+        107.0,
+        149
+      ],
+      "footprint": [
+        33,
+        12
+      ],
+      "collision": "none",
+      "placement_category": "scenery",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 25.492645161290326,
+      "provenance": "Existing project asset"
+    },
+    "crate": {
+      "id": "crate",
+      "sprite": "res://assets/crate.png",
+      "source_size": [
+        192,
+        160
+      ],
+      "source_bbox": [
+        0,
+        0,
+        178,
+        158
+      ],
+      "scale": 0.21518987341772153,
+      "ground_origin": [
+        78.5,
+        150
+      ],
+      "footprint": [
+        27,
+        12
+      ],
+      "collision": "none",
+      "placement_category": "scenery",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 11.775189873417721,
+      "provenance": "Existing project asset"
+    },
+    "barrel": {
+      "id": "barrel",
+      "sprite": "res://assets/barrel.png",
+      "source_size": [
+        95,
+        100
+      ],
+      "source_bbox": [
+        0,
+        0,
+        95,
+        100
+      ],
+      "scale": 0.38,
+      "ground_origin": [
+        41.0,
+        99
+      ],
+      "footprint": [
+        25,
+        12
+      ],
+      "collision": "none",
+      "placement_category": "scenery",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 16.051199999999998,
+      "provenance": "Existing project asset"
+    },
+    "supply_bundle": {
+      "id": "supply_bundle",
+      "sprite": "res://assets/supply_crate.png",
+      "source_size": [
+        90,
+        100
+      ],
+      "source_bbox": [
+        0,
+        0,
+        90,
+        96
+      ],
+      "scale": 0.3125,
+      "ground_origin": [
+        47.5,
+        95
+      ],
+      "footprint": [
+        20,
+        12
+      ],
+      "collision": "none",
+      "placement_category": "scenery",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 6,
+      "provenance": "Existing project asset"
+    },
+    "camp_tent": {
+      "id": "camp_tent",
+      "sprite": "res://assets/world01/lean.png",
+      "source_size": [
+        136,
+        122
+      ],
+      "source_bbox": [
+        0,
+        0,
+        136,
+        122
+      ],
+      "scale": 1,
+      "ground_origin": [
+        68,
+        121
+      ],
+      "footprint": [
+        110,
+        40
+      ],
+      "collision": "none",
+      "placement_category": "scenery",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 114,
+      "provenance": "WORLD-01 traveler lean-to"
+    },
+    "shrub": {
+      "id": "shrub",
+      "sprite": "res://assets/pass07/shrub.png",
+      "source_size": [
+        144,
+        104
+      ],
+      "source_bbox": [
+        8,
+        7,
+        136,
+        95
+      ],
+      "scale": 0.2727272727272727,
+      "ground_origin": [
+        71.0,
+        95
+      ],
+      "footprint": [
+        24,
+        12
+      ],
+      "collision": "none",
+      "placement_category": "scenery",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 17.80363636363636,
+      "provenance": "Existing project asset"
+    },
+    "offering_rocks": {
+      "id": "offering_rocks",
+      "sprite": "res://assets/pass07/rock.png",
+      "source_size": [
+        144,
+        88
+      ],
+      "source_bbox": [
+        5,
+        9,
+        130,
+        81
+      ],
+      "scale": 0.25,
+      "ground_origin": [
+        67.0,
+        81
+      ],
+      "footprint": [
+        22,
+        12
+      ],
+      "collision": "none",
+      "placement_category": "scenery",
+      "biomes": [
+        "road",
+        "we03_wood"
+      ],
+      "minimum_spacing": 24,
+      "landmark_groups": [
+        "cross",
+        "shrine",
+        "camp",
+        "ruin"
+      ],
+      "shadow_width": 22.08,
+      "provenance": "Existing project asset"
+    }
+  }
+}
