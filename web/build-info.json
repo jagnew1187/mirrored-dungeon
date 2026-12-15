@@ -1,15 +1,15 @@
 {
   "game": "Mirrored Dungeon",
-  "release": "CITY-01 Bannerfall",
-  "pass": "CITY-01",
+  "release": "ECON-01A Counterfeit Marks",
+  "pass": "ECON-01A",
   "godot": "4.7.2",
-  "sourceSha256": "b975efd8c9b5571558a2a6ea22263332aa651a2549953639bd8dbb71db2ec78e",
-  "mainPack": "city01-23996004ea7e.pck",
-  "packSha256": "23996004ea7ed5820dc830e4dadbae581dfe7640b8bf62bee83cf4c1818d9b35",
+  "sourceSha256": "e7cee5ca366878c51d4e7f2d8171356a7a59125aa9ed8f26f0e1548896f8a825",
+  "mainPack": "econ01a-4ef85c87519f.pck",
+  "packSha256": "4ef85c87519fbf5b193f7b1c46fe9475474370dbfc37bdf2b72241ce1d5308a3",
   "features": [
-    "Bannerfall streets and Market Square",
-    "Forced perspective and roof occlusion",
-    "Civilian schedules and contextual signage",
-    "Separate CITY-01 campaigns"
+    "Bannerfall interiors and real-time combat",
+    "Merchants and quick-use potions",
+    "Counterfeit marks and Sol's collector offer",
+    "Separate ECON-01A saves"
   ]
 }

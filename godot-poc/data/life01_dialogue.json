@@ -1,17 +1,20 @@
 {
   "merchant": {
     "base": "I rest by the wagon before taking the road north. There is no sense hurrying past a safe fire.",
-    "rumor": "Beyond Pilgrim's Cross, the northern trail leads into Pilgrim's Wood. The old shrine still marks the way.",
-    "cleared": "Anja has flour again. A road feels different when it carries bread instead of soldiers."
+    "rumor": "Three little Marks for one old crown. I spend half the market day counting change.",
+    "cleared": "Anja has flour again. A road feels different when it carries bread instead of soldiers.",
+    "counterfeit": "Three wheat marks to one crown. Now I check each one twice."
   },
   "pilgrim": {
     "base": "People once left offerings at the old cross. Most have forgotten why. I still stop here.",
-    "rumor": "The shrine in Pilgrim's Wood bears an inscription about the Watchfire relay. Read the stone before following the trail.",
-    "rubbing": "You found the relay inscription. Perhaps the old paths will be remembered after all."
+    "rumor": "I keep the big coins with the old king’s seal. They bought more bread in my youth.",
+    "rubbing": "You found the relay inscription. Perhaps the old paths will be remembered after all.",
+    "counterfeit": "I saw fewer clipped coins when the old king’s gold went round."
   },
   "worker": {
     "base": "A little work, then back to camp. Timber can wait when the road turns dangerous.",
-    "rumor": "There are old stones beside the woodland outpost. I leave them where they lie."
+    "rumor": "They pay us every evening now. Father waited a week for a single royal Mark.",
+    "counterfeit": "True marks or false, bread costs more than last winter."
   },
   "traveler": {
     "base": "I follow the road forks, not the gaps between trees. It takes longer to get lost.",
@@ -24,7 +27,8 @@
   },
   "watch": {
     "base": "Local watch. The teal tabard is ours. I keep an eye on the road; I am not one of the occupation soldiers.",
-    "rumor": "The camp's eastern road reaches Old Mill Road. Pilgrim's Cross stands farther north, beyond the fork."
+    "rumor": "The council calls it redistribution. People’s Marks are standard, but we still honor royal gold.",
+    "counterfeit": "The occupation calls false coin sabotage. Report any suspect wheat marks."
   },
   "explorer": {
     "base": "I walk out to old landmarks and return by the trail. A familiar shrine makes a good starting point.",
@@ -37,7 +41,8 @@
   ],
   "tilda": {
     "base": "I save the bruised pears for the children.",
-    "rumor": "The empty stand belonged to a family from the mill."
+    "rumor": "The new coins are smaller. My rent is just as high.",
+    "counterfeit": "Did the fakes arrive with the salt, or in a clerk’s pay chest? I can’t tell."
   },
   "ida": {
     "base": "Two onions, if the price holds.",
@@ -67,5 +72,49 @@
   "square": [
     "Tilda: Four pears for a spool?",
     "Ida: Three. Keep one for the boy."
+  ],
+  "nessa": {
+    "base": "I save the straightest straw for the ridge.",
+    "rumor": "There is still a little flour to be had on market days."
+  },
+  "perrin": {
+    "base": "Our little patch of barley feeds the hens.",
+    "rumor": "There is still a little flour to be had on market days."
+  },
+  "alis": {
+    "base": "I keep the old accounts in case the families return.",
+    "rumor": "There is still a little flour to be had on market days."
+  },
+  "fenn": {
+    "base": "The blue jars hold mint. The brown ones are for wool dye.",
+    "rumor": "There is still a little flour to be had on market days."
+  },
+  "bess": {
+    "base": "Warm yourself at the fire. The guest beds are upstairs.",
+    "rumor": "There is still a little flour to be had on market days."
+  },
+  "merrit": {
+    "base": "One slip per household, please.",
+    "rumor": "There is still a little flour to be had on market days."
+  },
+  "noll": {
+    "base": "The spare wheels belong to the carters.",
+    "rumor": "There is still a little flour to be had on market days."
+  },
+  "square_marks": [
+    "Tilda: My rent still takes ten crowns.",
+    "Ida: At least the mill pays us daily now."
+  ],
+  "crossroads_marks": [
+    "Tomas: Three wheat coins for one crown.",
+    "Eren: Try telling that to the toll clerk."
+  ],
+  "square_false": [
+    "Tilda: Six false marks in my till today.",
+    "Ida: Who checked the pay chests at the gate?"
+  ],
+  "crossroads_false": [
+    "Tomas: Bandits are passing bad wheat coins.",
+    "Eren: Or the tax men are passing the blame."
   ]
 }

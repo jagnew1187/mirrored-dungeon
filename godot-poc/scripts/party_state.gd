@@ -2,7 +2,7 @@ extends RefCounted
 const Classes=preload("res://scripts/class_progression.gd")
 const Rules=preload("res://scripts/gear_rules.gd")
 const PERSONAL=["class","name","xp","equipped","loadouts","legacy_loadouts","talents","story_talent_points","evolution","health","biography","personal_quests","relationships","story_decisions","dialogue_flags","availability","unique_talent_unlocks","recruitment_state","background","character_id"]
-const SHARED=["inventory","stash","recovery","gold","favorites","locks"]
+const SHARED=["inventory","stash","recovery","gold","people","favorites","locks"]
 static func defaults(record: Dictionary) -> void:
 	for field in ["talents","personal_quests","relationships","story_decisions","dialogue_flags"]:
 		if not record.has(field): record[field]={}

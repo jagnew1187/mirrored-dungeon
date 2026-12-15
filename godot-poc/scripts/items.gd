@@ -9,7 +9,48 @@ const LABELS={"head":"Head","shoulders":"Shoulders","armor":"Chest","hands":"Han
 const RARITIES=["Common","Uncommon","Rare","Epic","Legendary"]
 const STARTER = {"knight":"sword","mage":"staff","rogue":"daggers"}
 const UPGRADE = {"knight":"steel_sword","mage":"ash_staff","rogue":"fine_daggers"}
-static var SHOP: Array=ITEMS.keys().filter(func(id):return not ITEMS[id].get("legacy",false) and id not in ["sword","staff","daggers","coat","charm","enforcer_seal","pilgrim_cloak"])
+const FALSE_MARK="counterfeit_people_mark"
+const MARK_HOOKS={
+	"false_prosperity":"False Prosperity",
+	"missing_mint":"The Missing Mint",
+	"merchants_loss":"A Merchant's Loss",
+	"marks_of_rebellion":"Marks of Rebellion"
+}
+const FINDS={
+	"salt":{"claim":"econ01a:salt-invoice:v1","hook":"merchants_loss","text":"A coin slips from a salt invoice. The wheat leans sideways. Someone has written ‘short again’ beside the total."},
+	"wood":{"claim":"econ01a:pilgrim-pocket:v1","hook":"missing_mint","text":"A folded scrap under the provisions holds a dull coin. Its rim bears a second, crooked impression."},
+	"road":{"claim":"econ01a:outlaw-purse:v1","hook":"marks_of_rebellion","text":"An empty toll purse lies among the bedrolls. One bent wheat coin is stitched inside the lining."}
+}
+const COLLECTOR_CLAIM="econ01a:sol-samples:v1"
+static var SHOP: Array=ITEMS.keys().filter(func(id):return ITEMS[id].get("trade_good",true) and not ITEMS[id].get("legacy",false) and id not in ["sword","staff","daggers","coat","charm","enforcer_seal","pilgrim_cloak"])
+const VENDORS={
+	"camp":{"name":"Vigil · Quartermaster Iva","stock":["small_red","red","small_blue","blue","tonic","loaf","boots","padded_coat"]},
+	"oren":{"name":"Oren’s Smithy","stock":["steel_sword","ash_staff","fine_daggers","padded_coat","boots","iron_sallet","linen_cowl","scout_mask"]},
+	"general":{"name":"Tilda · General Goods","stock":["small_red","red","small_blue","blue","tonic","loaf","boots"]},
+	"anja":{"name":"Anja’s Bakery","stock":["loaf"]},
+	"travel":{"name":"Tomas · Road Goods","stock":["small_red","small_blue","tonic","boots"]}
+}
+static func stock(shop: String) -> Array:
+	if not VENDORS.has(shop): return []
+	# Keep Vigil's full legacy equipment catalogue behind the supplies.
+	var ids: Array=VENDORS[shop].stock.duplicate()
+	if shop=="camp":
+		for id in SHOP:
+			if not ids.has(id): ids.append(id)
+	return ids
+
+static func price(id: String,buying: bool) -> int:
+	return int(ITEMS[id].get("buy_marks" if buying else "sell_marks",ITEMS[id].value*(6 if buying else 3)))
+
+static func marks(units: int,compact:=false) -> String:
+	@warning_ignore("integer_division")
+	var royal:=units/3
+	var small:=units%3
+	var parts:=PackedStringArray()
+	if royal>0 or small==0: parts.append(str(royal)+(" K" if compact else " Kingdom Mark"+("" if royal==1 else "s")))
+	if small>0: parts.append(str(small)+(" P" if compact else " People's Mark"+("" if small==1 else "s")))
+	return " · ".join(parts)
+
 const LOOT = ["tonic","padded_coat","boots"]
 
 static func allowed(id: String, kind: String) -> bool:

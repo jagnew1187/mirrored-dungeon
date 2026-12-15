@@ -12,6 +12,10 @@ static func set_status(items: Dictionary, set_id: String) -> String:
 	return "%d pieces: %s"%[count,"+6 Health, +1 Defense" if count>=3 else ("+6 Health" if count>=2 else "no active bonus")]
 static func describe(model: RefCounted, id: String, target: String="", worn:=false) -> String:
 	var item: Dictionary=Gear.ITEMS[id]
+	if id==Gear.FALSE_MARK:
+		return item.name+"\n"+item.description+"\n\nEvidence · Stack limit 10\nNo face value. Shops refuse these coins. Sol at the Brass Bell collects unusual mintings."
+	if item.has("resource"):
+		return item.name+" · "+item.rarity+"\n"+item.description+"\n"+("Mage only" if item.resource=="mp" else "All classes")+" · Stack limit %d"%item.stack
 	if item.get("legacy",false): return item.name+" · "+item.rarity+"\nLegacy cloak · owned, unequippable\nHistorical modifiers (inactive): "+str(item.mods)+"\nNo equipment or set bonuses. Keep, stash or sell; locked copies remain protected."
 	if target.is_empty(): target=model.Rules.target_slot(id,model.data.equipped)
 	var lines: PackedStringArray=[item.name+" · "+item.rarity,", ".join(item.slots.map(func(s):return Gear.LABELS.get(s,"Consumable")))+" · "+item.category]

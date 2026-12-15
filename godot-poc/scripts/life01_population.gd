@@ -17,8 +17,14 @@ var lines: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://dat
 func attach(next: Node) -> void:
 	area=next;slot=game.campaign.slot;active.clear();people.clear();dialogue_id="";approach_id="";ambient={}
 	data=Memory.normalize(game.campaign.data.get("life01",{}));game.campaign.data.life01=data
-	for spec in Catalog.definitions(game.campaign.data,area.area_id=="bannerfall"):
+	var indoor:bool=area.area_id.begins_with("room_")
+	var specs:Array=area.room.residents if indoor else Catalog.definitions(game.campaign.data,area.area_id=="bannerfall")
+	for spec in specs:
 		var id: String=spec.stable_id;var state:=Memory.npc(data.npcs.get(id),spec);data.npcs[id]=state
+		if indoor:
+			var saved:=Memory.position(state.pos,area.spawn)
+			if not area.clear(saved,12) or area.route(saved,area.spawn).is_empty():
+				state.pos=spec.stops[state.stop].pos.duplicate()
 		if area.area_id=="bannerfall" and spec.region=="bannerfall":
 			var valid:=preload("res://scripts/city.gd").recover(area,Memory.position(state.pos,area.spawn))
 			state.pos=[valid.x,valid.y]
@@ -43,7 +49,9 @@ func held(id: String) -> bool:
 func region_roads(region: String) -> Array:
 	if is_instance_valid(area) and area.area_id==region: return area.routes
 	var world: Dictionary=game.campaign.data.get("world",{})
-	if world.get("version")==1 and world.regions.has(region): return world.regions[region].roads
+	if world.get("version")==1 and world.regions.has(region):
+		var graph:Dictionary=world.regions[region]
+		return graph.roads+preload("res://scripts/world_sites.gd").extensions(graph)
 	# Offscreen legacy routes are reconstructed when their authored area becomes active.
 	return []
 func stop_position(person: Dictionary) -> Vector2: return Roads.v(person.spec.stops[person.state.stop].pos)
@@ -149,7 +157,7 @@ func advance_schedule(id: String,delta: float,distant: bool) -> void:
 		# Compact approximation along the same road itinerary; no physics/navigation actors.
 		var p:=pos(person).move_toward(next,float(person.spec.speed)*delta);state.pos=[p.x,p.y]
 func travel_goal(person: Dictionary) -> Vector2:
-	if person.spec.region=="bannerfall": return stop_position(person)
+	if person.spec.region=="bannerfall" or area.has_meta("map"): return stop_position(person)
 	if person.coarse.is_empty():
 		person.coarse=Roads.route(region_roads(person.spec.region),pos(person),stop_position(person))
 		if person.coarse.is_empty(): person.coarse=PackedVector2Array([stop_position(person)])
@@ -157,7 +165,7 @@ func travel_goal(person: Dictionary) -> Vector2:
 	return person.coarse[0]
 func plan(id: String,goal: Vector2) -> void:
 	var actor: Node=active[id];actor.navigation_due=data.clock+1.0
-	var wanted: Vector2=goal if area.area_id=="bannerfall" else actor.position.move_toward(goal,180)
+	var wanted: Vector2=goal if area.area_id=="bannerfall" or area.has_meta("map") else actor.position.move_toward(goal,180)
 	var safe:=safe_position(wanted)
 	if not safe.is_finite(): return
 	var start:=Time.get_ticks_usec();actor.fine_path=area.route(actor.position,safe)
@@ -194,7 +202,9 @@ func ambient_encounter() -> void:
 	for id in [first,second]: people[id].social_until=data.clock+7;people[id].activity="talking";active[id].fine_path.clear()
 	active[first].face(active[second].position-active[first].position);active[second].face(active[first].position-active[second].position)
 	data.encounters[event]={"last":data.clock,"count":int(Memory.number(previous.get("count"),0,0,100000))+1}
-	ambient={"until":data.clock+7,"id":first,"text":str(lines[event][0])+"\n"+str(lines[event][1])};metrics.social_events+=1
+	var exchange: String=event+"_marks" if int(data.encounters[event].count)%2==0 else event
+	if int(data.encounters[event].count)%3==0: exchange=event+"_false"
+	ambient={"until":data.clock+7,"id":first,"text":str(lines[exchange][0])+"\n"+str(lines[exchange][1])};metrics.social_events+=1
 	game.persist()
 func talk(id: String) -> void:
 	if not people.has(id) or not active.has(id): return
@@ -204,6 +214,8 @@ func talk(id: String) -> void:
 	elif game.campaign.data.get("quest","")=="done" and lines[person.spec.dialogue].has("cleared"): text=lines[person.spec.dialogue].cleared
 	elif game.campaign.data.get("we03",{}).get("flags",{}).get("rubbing",false) and lines[person.spec.dialogue].has("rubbing"): text=lines[person.spec.dialogue].rubbing
 	var rumor: String=lines[person.spec.dialogue].rumor.replace("{destination}",str(person.spec.stops[1].name))
+	if game.campaign.false_count()>0 and lines[person.spec.dialogue].has("counterfeit"):
+		rumor=lines[person.spec.dialogue].counterfeit
 	data.rumors[id]=true
 	game.cancel_approach();game.stop_auto_attack();game.target=null;capture();game.persist()
 	game.overlay.dialogue({"id":id,"name":person.spec.name+" · "+person.spec.role.capitalize(),"kind":"civilian","pos":active[id].position},text+"\n\n"+rumor)

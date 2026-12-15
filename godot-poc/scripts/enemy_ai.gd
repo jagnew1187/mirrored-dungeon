@@ -39,7 +39,7 @@ func update(delta: float) -> void:
 		if e.state=="pursue" and distance<config.range and clear and e.cooldown<=0:
 			e.state="windup";e.windup=config.windup;e.aim=a.position.direction_to(game.hero.position);a.face(e.aim)
 			e.pattern=(e.pattern+1)%2
-			if e.role=="enforcer": game.overlay.notify("Mill Enforcer · "+("BRACE / SWEEP" if e.pattern==0 else "LUNGE · sidestep!"))
+			if e.role=="enforcer": game.overlay.notify(str(a.get_meta("tactical_name",config.name))+" · "+("BRACE / SWEEP" if e.pattern==0 else "LUNGE · sidestep!"))
 		if e.state=="windup":
 			a.moving=false;e.windup-=delta;a.modulate=Color("e5ac87")
 			if e.windup<=0:

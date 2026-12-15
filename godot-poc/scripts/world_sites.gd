@@ -14,6 +14,25 @@ var buildings:Array=[]
 var approaches:Array=[]
 var buffers:Array[Rect2]=[]
 var claimed:Array[Rect2]=[]
+var border_routes:Array=[]
+# Overlay the immutable v1 graph. Share the new legs with distant civilian routing.
+static func extensions(data:Dictionary) -> Array:
+	var edge:=Gen.v(data.size)
+	if data.region=="road":
+		# Tie the old southeast fork into the existing northern trunk, follow its
+		# shared middle-to-east edge, then leave the last hub for the city.
+		var junction:=Gen.v(data.nodes[1])
+		var last:=Gen.v(data.nodes[2])
+		return [
+			[Vector2(2900,1760),Vector2(3300,1760),junction],
+			[last,Vector2(edge.x-590,1760),Vector2(edge.x,1760)],
+			[Vector2(0,1760),Vector2(100,1760)],
+			[Vector2(650,80),Vector2(650,0)],
+			[Vector2(1510,80),Vector2(1510,0)]]
+	return [
+		[Vector2(650,2032),Vector2(540,2590),Vector2(805,3240),Vector2(650,edge.y-400),Vector2(650,edge.y)],
+		[Vector2(1510,2032),Vector2(1680,2520),Vector2(1430,3260),Vector2(1510,edge.y-400),Vector2(1510,edge.y)]]
+
 func plan(data:Dictionary,authored:Array) -> void:
 	var road:bool=data.region=="road"
 	for i in data.roads.size():
@@ -37,17 +56,17 @@ func plan(data:Dictionary,authored:Array) -> void:
 		if index<0 or (road and index in [0,1,2,6,7]):
 			lanes.append(line)
 		else: trails.append(line)
+	var legs:=extensions(data)
+	border_routes=legs
 	if road:
-		lanes.append([Vector2(0,1760),Vector2(100,1760)])
-		lanes.append([Vector2(2730,1760),Vector2(2900,1760),Vector2(3020,1760)])
+		lanes.append_array(legs.slice(0,3))
+		trails.append_array(legs.slice(3))
 		trails.append([Vector2(760,1370),Vector2(940,1370)])
-		for x in [650,1510]: trails.append([Vector2(x,80),Vector2(x,0)])
 	else:
-		for x in [650,1510]: trails.append([Vector2(x,1870),Vector2(x,2032),Vector2(x,2140)])
+		trails.append_array(legs)
 		trails.append([Vector2(2170,772),Vector2(2260,510)])
-	# Clear the new terminal approaches as well as the pad spurs.
-	approaches.append_array(trails.slice(-3))
-	if road: approaches.append_array(lanes.slice(-2))
+	approaches.append_array(legs)
+	approaches.append(trails.back())
 	for j in authored:
 		claimed.append(Rect2(j.pos-Vector2(j.size.x/2,j.size.y),j.size).grow(32))
 	for poi in data.pois:
@@ -68,6 +87,7 @@ func place(data:Dictionary,poi:Dictionary) -> void:
 			if rect.grow(42).has_point(target): continue
 			if data.anchors.any(func(a):return rect.grow(100).has_point(Gen.v(a))): continue
 			if pos.distance_to(ARENAS[data.region])<470: continue
+			if crosses(rect.grow(90),border_routes): continue
 			if crosses(rect.grow(78),lanes) or crosses(rect.grow(32),trails): continue
 			var door:=pos+Vector2(0,42)
 			var spur:Array=[target,door]
@@ -94,5 +114,6 @@ static func crosses(rect:Rect2,lines:Array) -> bool:
 func clear_for_detail(pos:Vector2) -> bool:
 	for rect in buffers:
 		if rect.has_point(pos): return false
+	if crosses(Rect2(pos-Vector2(94,94),Vector2(188,188)),border_routes): return false
 	return not crosses(Rect2(pos-Vector2(48,48),Vector2(96,96)),approaches)
 

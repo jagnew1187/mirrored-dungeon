@@ -83,7 +83,7 @@ func enemy_defeated(e: Dictionary) -> void:
 	var state:=entity_state(e.id);state.dead=true;state.remaining=60.0
 	var id: String="%s:cycle:%d"%[e.id,state.cycle]
 	if campaign.award(id,6,3):
-		campaign.add_loot(id,campaign.Gear.LOOT[(int(state.cycle)+int(e.id.get_slice(":",3)))%3],area.area_id,safe_loot_position(e.actor.position));overlay.notify("+6 XP · +3 coins")
+		campaign.add_loot(id,campaign.Gear.LOOT[(int(state.cycle)+int(e.id.get_slice(":",3)))%3],area.area_id,safe_loot_position(e.actor.position));overlay.notify("+6 XP · +3 Kingdom Marks")
 	if engaged_target==e.actor or target==e.actor: stop_auto_attack()
 	e.actor.collision_layer=0;e.actor.collision_mask=0;e.actor.begin_death();enemies.erase(e);refresh_stats();persist()
 
@@ -91,7 +91,10 @@ func interact(p: Dictionary) -> void:
 	if p.kind=="procedural" and seeded():
 		cancel_approach();campaign.data.world.discoveries[p.id]=true
 		campaign.add_loot(p.id,"tonic",area.area_id,safe_loot_position(p.pos+Vector2(35,0)))
-		persist();overlay.dialogue(p,"You find a small supply bundle and mark this place on your map. These supplies can only be recovered once.");overlay.minimap.queue_redraw();return
+		var note: String="You find a small supply bundle and mark this place on your map. These supplies can only be recovered once."
+		if area.area_id=="road" and area.layout.pois.any(func(poi):return poi.id==p.id and poi.template=="outlaw"):
+			note+=campaign.discover_mark("road")
+		persist();overlay.dialogue(p,note);overlay.minimap.queue_redraw();return
 	super.interact(p)
 
 func persist() -> void:

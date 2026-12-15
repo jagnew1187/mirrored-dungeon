@@ -20,6 +20,11 @@ func action_prompt(action: String, shortcut: String = "") -> String:
 	return action if touch_mode or shortcut.is_empty() else action+" ("+shortcut+")"
 func interaction_action(point: Dictionary) -> String:
 	match str(point.get("kind","")):
+		"enter": return "Enter"
+		"leave": return "Exit"
+		"up": return "Upstairs"
+		"down": return "Downstairs"
+		"host": return "Talk"
 		"exit": return "Travel"
 		"loot": return "Pick Up"
 		"stash": return "Open Stash"

@@ -2,7 +2,7 @@ extends RefCounted
 ## Combat timings are simulation seconds; all damage uses current equipment stats.
 const DATA = {
 	"knight":[{"name":"Shield Guard","cooldown":8.0,"windup":0.0,"recovery":0.15,"duration":2.5,"reduction":0.65}, {"name":"Cleaving Strike","cooldown":5.0,"windup":0.28,"recovery":0.34,"range":112.0,"damage":1.5,"arc":-0.3}],
-	"mage":[{"name":"Arcane Burst","cooldown":7.0,"windup":0.24,"recovery":0.22,"range":135.0,"damage":1.6,"stagger":0.65}, {"name":"Focused Bolt","cooldown":4.5,"windup":0.32,"recovery":0.22,"range":410.0,"damage":2.4}],
+	"mage":[{"name":"Arcane Burst","mana":30,"cooldown":7.0,"windup":0.24,"recovery":0.22,"range":135.0,"damage":1.6,"stagger":0.65}, {"name":"Focused Bolt","mana":20,"cooldown":4.5,"windup":0.32,"recovery":0.22,"range":410.0,"damage":2.4}],
 	"rogue":[{"name":"Evasive Step","cooldown":4.0,"windup":0.0,"recovery":0.20,"duration":0.20,"speed":720.0}, {"name":"Twin Daggers","cooldown":3.5,"windup":0.09,"recovery":0.27,"range":310.0,"damage":0.95,"second":0.13}]
 }
 var game: Node
@@ -31,6 +31,12 @@ func activate(index: int) -> bool:
 	if game.attack_clock>=0:
 		queued=index;queue_time=0.4;return true
 	var config: Dictionary=DATA[game.selected][index]
+	if game.selected=="mage" and (game.get("tactical")==null or not game.get("tactical").active):
+		var cost: int=config.mana
+		if game.campaign.data.get("mana",100.0)<cost:
+			game.overlay.notify("Need %d mana"%cost)
+			return false
+		game.campaign.data.mana=game.campaign.data.get("mana",100.0)-cost
 	if config.has("damage"): game.engage_combat(config.range)
 	remaining[index]=config.cooldown;active=index;age=0;released=false;second_released=false
 	aim=Vector2.RIGHT.rotated(game.hero.DIRECTIONS.find(game.hero.direction)*PI/4) if game.selected=="rogue" and index==0 else game.aim_direction()

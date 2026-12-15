@@ -11,12 +11,12 @@ static func point(area: Node,id: String) -> Dictionary:
 		if p.id==id and p.kind=="exit": return p
 	return {}
 static func automatic(area_id: String, gate: Dictionary) -> bool:
-	# The six authored roads are physical exits. Unknown/special travel defaults
+	# Authored outdoor links are physical exits. Unknown/special travel defaults
 	# to explicit confirmation; an individual point can opt out without new loaders.
 	return gate.get("kind","")=="exit" and gate.get("travel_mode","physical" if LINKS.get(area_id,{}).has(gate.get("id","")) else "confirm")=="physical"
 static func trigger_rect(area_id: String, gate: Dictionary) -> Rect2:
 	var inward: Vector2=LINKS.get(area_id,{}).get(gate.id,{}).get("inward",Vector2.UP)
-	var size:=Vector2(48,80) if absf(inward.x)>.5 else Vector2(80,48)
+	var size:=Vector2(48,136) if absf(inward.x)>.5 else Vector2(136,48)
 	return Rect2(gate.pos-size/2,size)
 static func safe(area: Node,position: Vector2,occupied: Array) -> bool:
 	if not area.clear(position,16): return false

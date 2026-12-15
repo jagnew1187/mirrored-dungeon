@@ -1,0 +1,1781 @@
+{
+  "room_thatch": {
+    "name": "Thatcher's Cottage",
+    "short": "Thatcher",
+    "lot": [
+      "cottage",
+      177,
+      271,
+      190,
+      95,
+      0,
+      "Thatcher's Row"
+    ],
+    "outside": [
+      177,
+      312
+    ],
+    "floor": 0,
+    "building": "thatch",
+    "size": [
+      528,
+      360
+    ],
+    "door": 264,
+    "items": [
+      [
+        "hearth",
+        95,
+        58
+      ],
+      [
+        "cabinet",
+        248,
+        54
+      ],
+      [
+        "bed",
+        454,
+        121
+      ],
+      [
+        "table",
+        110,
+        228
+      ],
+      [
+        "chair",
+        184,
+        240
+      ],
+      [
+        "flowers",
+        478,
+        316
+      ]
+    ],
+    "walls": [],
+    "note": "Three bundles of straw are marked for the inn roof.",
+    "folk": "Nessa",
+    "story": "",
+    "stairs": false
+  },
+  "room_weave": {
+    "name": "Weaver\u2019s House",
+    "short": "Weaver",
+    "lot": [
+      "townhouse",
+      435,
+      283,
+      202,
+      121,
+      -42,
+      ""
+    ],
+    "outside": [
+      393,
+      324
+    ],
+    "floor": 0,
+    "building": "weave",
+    "size": [
+      624,
+      432
+    ],
+    "door": 216,
+    "items": [
+      [
+        "books",
+        68,
+        62
+      ],
+      [
+        "bench",
+        232,
+        85
+      ],
+      [
+        "laundry",
+        386,
+        78
+      ],
+      [
+        "table",
+        419,
+        294
+      ],
+      [
+        "chair",
+        498,
+        308
+      ],
+      [
+        "cabinet",
+        68,
+        331
+      ],
+      [
+        "stairs",
+        540,
+        107
+      ]
+    ],
+    "walls": [
+      [
+        "v",
+        337,
+        0,
+        153
+      ]
+    ],
+    "note": "Indigo thread winds around a wooden bobbin.",
+    "folk": "Ida",
+    "story": "",
+    "stairs": true
+  },
+  "room_croft": {
+    "name": "Croft House",
+    "short": "Croft",
+    "lot": [
+      "cottage",
+      683,
+      277,
+      192,
+      98,
+      0,
+      ""
+    ],
+    "outside": [
+      683,
+      318
+    ],
+    "floor": 0,
+    "building": "croft",
+    "size": [
+      576,
+      384
+    ],
+    "door": 288,
+    "items": [
+      [
+        "bed",
+        77,
+        114
+      ],
+      [
+        "books",
+        201,
+        52
+      ],
+      [
+        "hearth",
+        470,
+        61
+      ],
+      [
+        "table",
+        437,
+        250
+      ],
+      [
+        "chair",
+        360,
+        262
+      ],
+      [
+        "flowers",
+        58,
+        319
+      ]
+    ],
+    "walls": [
+      [
+        "v",
+        271,
+        0,
+        163
+      ]
+    ],
+    "note": "A small embroidered map traces the mill stream.",
+    "folk": "Perrin",
+    "story": "",
+    "stairs": false
+  },
+  "room_north": {
+    "name": "North Manor",
+    "short": "Manor",
+    "lot": [
+      "house",
+      1200,
+      300,
+      300,
+      150,
+      -78,
+      "North residences"
+    ],
+    "outside": [
+      1122,
+      341
+    ],
+    "floor": 0,
+    "building": "north",
+    "size": [
+      768,
+      504
+    ],
+    "door": 312,
+    "items": [
+      [
+        "books",
+        92,
+        60
+      ],
+      [
+        "books",
+        198,
+        60
+      ],
+      [
+        "hearth",
+        373,
+        67
+      ],
+      [
+        "ledger",
+        533,
+        83
+      ],
+      [
+        "table",
+        145,
+        319
+      ],
+      [
+        "chair",
+        66,
+        325
+      ],
+      [
+        "chair",
+        224,
+        325
+      ],
+      [
+        "cabinet",
+        690,
+        490
+      ],
+      [
+        "flowers",
+        612,
+        487
+      ],
+      [
+        "stairs",
+        684,
+        107
+      ]
+    ],
+    "walls": [
+      [
+        "h",
+        0,
+        181,
+        240
+      ],
+      [
+        "v",
+        553,
+        260,
+        244
+      ]
+    ],
+    "note": "Rent receipts stop on the first day of occupation.",
+    "folk": "Alis",
+    "story": "",
+    "stairs": true
+  },
+  "room_garden": {
+    "name": "Herbalist\u2019s Cottage",
+    "short": "Herbalist",
+    "lot": [
+      "cottage",
+      1530,
+      270,
+      186,
+      94,
+      0,
+      ""
+    ],
+    "outside": [
+      1530,
+      311
+    ],
+    "floor": 0,
+    "building": "garden",
+    "size": [
+      552,
+      384
+    ],
+    "door": 264,
+    "items": [
+      [
+        "cabinet",
+        71,
+        62
+      ],
+      [
+        "hearth",
+        221,
+        62
+      ],
+      [
+        "bed",
+        474,
+        107
+      ],
+      [
+        "flowers",
+        377,
+        55
+      ],
+      [
+        "flowers",
+        476,
+        313
+      ],
+      [
+        "table",
+        132,
+        255
+      ],
+      [
+        "chair",
+        54,
+        270
+      ]
+    ],
+    "walls": [],
+    "note": "A bowl of dried mint smells of summer.",
+    "folk": "Fenn",
+    "story": "",
+    "stairs": false
+  },
+  "room_linen": {
+    "name": "Linen Court",
+    "short": "Linen",
+    "lot": [
+      "townhouse",
+      1832,
+      279,
+      206,
+      120,
+      -42,
+      "Linen Court"
+    ],
+    "outside": [
+      1790,
+      320
+    ],
+    "floor": 0,
+    "building": "linen",
+    "size": [
+      648,
+      432
+    ],
+    "door": 240,
+    "items": [
+      [
+        "laundry",
+        114,
+        75
+      ],
+      [
+        "bench",
+        294,
+        80
+      ],
+      [
+        "cabinet",
+        429,
+        59
+      ],
+      [
+        "flowers",
+        64,
+        287
+      ],
+      [
+        "table",
+        452,
+        297
+      ],
+      [
+        "chair",
+        534,
+        308
+      ],
+      [
+        "stairs",
+        564,
+        107
+      ]
+    ],
+    "walls": [
+      [
+        "h",
+        0,
+        197,
+        170
+      ]
+    ],
+    "note": "A tally counts linen sent to Vigil for bandages.",
+    "folk": "Linn",
+    "story": "",
+    "stairs": true
+  },
+  "room_bell": {
+    "name": "The Brass Bell",
+    "short": "Brass Bell",
+    "lot": [
+      "inn",
+      217,
+      609,
+      237,
+      135,
+      2,
+      "The Brass Bell"
+    ],
+    "outside": [
+      219,
+      650
+    ],
+    "floor": 0,
+    "building": "bell",
+    "size": [
+      912,
+      600
+    ],
+    "door": 456,
+    "items": [
+      [
+        "hearth",
+        96,
+        68
+      ],
+      [
+        "books",
+        273,
+        54
+      ],
+      [
+        "barrel",
+        525,
+        68
+      ],
+      [
+        "oven",
+        657,
+        78
+      ],
+      [
+        "counter",
+        337,
+        219
+      ],
+      [
+        "barrel",
+        465,
+        214
+      ],
+      [
+        "table",
+        147,
+        378
+      ],
+      [
+        "chair",
+        69,
+        391
+      ],
+      [
+        "chair",
+        226,
+        391
+      ],
+      [
+        "table",
+        716,
+        404
+      ],
+      [
+        "chair",
+        637,
+        420
+      ],
+      [
+        "chair",
+        795,
+        420
+      ],
+      [
+        "flowers",
+        850,
+        549
+      ],
+      [
+        "stairs",
+        828,
+        107
+      ]
+    ],
+    "walls": [
+      [
+        "v",
+        575,
+        0,
+        216
+      ],
+      [
+        "h",
+        575,
+        216,
+        133
+      ]
+    ],
+    "note": "A thumbworn guest book lists carters from Old Mill Road.",
+    "folk": "Bess|Sol",
+    "story": "",
+    "stairs": true
+  },
+  "room_bakery": {
+    "name": "Anja\u2019s Bakery",
+    "short": "Bakery",
+    "lot": [
+      "house",
+      630,
+      620,
+      300,
+      180,
+      -70,
+      "Anja's bakery"
+    ],
+    "outside": [
+      560,
+      661
+    ],
+    "floor": 0,
+    "building": "bakery",
+    "size": [
+      816,
+      528
+    ],
+    "door": 264,
+    "items": [
+      [
+        "oven",
+        104,
+        68
+      ],
+      [
+        "bread",
+        276,
+        64
+      ],
+      [
+        "table",
+        435,
+        95
+      ],
+      [
+        "sacks",
+        591,
+        68
+      ],
+      [
+        "sacks",
+        607,
+        181
+      ],
+      [
+        "counter",
+        235,
+        306
+      ],
+      [
+        "bread",
+        79,
+        306
+      ],
+      [
+        "barrel",
+        742,
+        388
+      ],
+      [
+        "bench",
+        580,
+        398
+      ],
+      [
+        "stairs",
+        732,
+        107
+      ]
+    ],
+    "walls": [
+      [
+        "v",
+        520,
+        0,
+        210
+      ],
+      [
+        "h",
+        520,
+        210,
+        126
+      ]
+    ],
+    "note": "A chalk mark records each sack taken from the mill.",
+    "folk": "",
+    "story": "anja",
+    "stairs": true
+  },
+  "room_forge": {
+    "name": "Oren\u2019s Smithy",
+    "short": "Smithy",
+    "lot": [
+      "house",
+      1430,
+      620,
+      350,
+      200,
+      -47,
+      "Oren's smithy"
+    ],
+    "outside": [
+      1383,
+      661
+    ],
+    "floor": 0,
+    "building": "forge",
+    "size": [
+      864,
+      552
+    ],
+    "door": 336,
+    "items": [
+      [
+        "forge",
+        129,
+        78
+      ],
+      [
+        "tools",
+        313,
+        74
+      ],
+      [
+        "bench",
+        485,
+        80
+      ],
+      [
+        "timber",
+        770,
+        64
+      ],
+      [
+        "anvil",
+        216,
+        276
+      ],
+      [
+        "bench",
+        699,
+        327
+      ],
+      [
+        "tools",
+        799,
+        330
+      ],
+      [
+        "crate",
+        73,
+        429
+      ],
+      [
+        "barrel",
+        148,
+        430
+      ],
+      [
+        "arms",
+        613,
+        78
+      ]
+    ],
+    "walls": [
+      [
+        "v",
+        665,
+        0,
+        165
+      ]
+    ],
+    "note": "A list of repairs puts cart rims and door hinges first.",
+    "folk": "Wil",
+    "story": "oren",
+    "stairs": false
+  },
+  "room_wheel": {
+    "name": "Wheelwright",
+    "short": "Wheels",
+    "lot": [
+      "workshop",
+      1880,
+      616,
+      218,
+      126,
+      44,
+      "Wheelwright"
+    ],
+    "outside": [
+      1924,
+      657
+    ],
+    "floor": 0,
+    "building": "wheel",
+    "size": [
+      720,
+      480
+    ],
+    "door": 432,
+    "items": [
+      [
+        "bench",
+        117,
+        78
+      ],
+      [
+        "tools",
+        260,
+        60
+      ],
+      [
+        "wagon",
+        589,
+        109
+      ],
+      [
+        "timber",
+        445,
+        64
+      ],
+      [
+        "bench",
+        143,
+        302
+      ],
+      [
+        "barrel",
+        649,
+        356
+      ]
+    ],
+    "walls": [
+      [
+        "v",
+        367,
+        0,
+        159
+      ]
+    ],
+    "note": "A cart wheel carries the stamp of the flour mill.",
+    "folk": "Roan",
+    "story": "",
+    "stairs": false
+  },
+  "room_watch": {
+    "name": "Occupation Office",
+    "short": "Office",
+    "lot": [
+      "checkpoint",
+      350,
+      1120,
+      230,
+      100,
+      -39,
+      "Occupation checkpoint"
+    ],
+    "outside": [
+      311,
+      1161
+    ],
+    "floor": 0,
+    "building": "watch",
+    "size": [
+      768,
+      528
+    ],
+    "door": 288,
+    "items": [
+      [
+        "books",
+        83,
+        60
+      ],
+      [
+        "books",
+        193,
+        60
+      ],
+      [
+        "ledger",
+        352,
+        83
+      ],
+      [
+        "standard",
+        463,
+        86
+      ],
+      [
+        "bed",
+        585,
+        128
+      ],
+      [
+        "bed",
+        701,
+        128
+      ],
+      [
+        "counter",
+        164,
+        322
+      ],
+      [
+        "crate",
+        660,
+        415
+      ],
+      [
+        "supply_crate",
+        571,
+        413
+      ],
+      [
+        "notice",
+        66,
+        414
+      ]
+    ],
+    "walls": [
+      [
+        "v",
+        511,
+        0,
+        198
+      ],
+      [
+        "h",
+        0,
+        182,
+        213
+      ]
+    ],
+    "note": "Names have been carefully scraped from the official roll.",
+    "folk": "Brin",
+    "story": "ves",
+    "stairs": false
+  },
+  "room_ration": {
+    "name": "Ration House",
+    "short": "Rations",
+    "lot": [
+      "house",
+      660,
+      1050,
+      260,
+      130,
+      -40,
+      "Ration house"
+    ],
+    "outside": [
+      620,
+      1091
+    ],
+    "floor": 0,
+    "building": "ration",
+    "size": [
+      768,
+      504
+    ],
+    "door": 288,
+    "items": [
+      [
+        "sacks",
+        74,
+        74
+      ],
+      [
+        "sacks",
+        179,
+        69
+      ],
+      [
+        "crate",
+        291,
+        67
+      ],
+      [
+        "ledger",
+        459,
+        81
+      ],
+      [
+        "counter",
+        287,
+        273
+      ],
+      [
+        "barrel",
+        624,
+        234
+      ],
+      [
+        "seat",
+        91,
+        370
+      ],
+      [
+        "seat",
+        618,
+        393
+      ],
+      [
+        "stairs",
+        684,
+        107
+      ]
+    ],
+    "walls": [
+      [
+        "v",
+        378,
+        0,
+        137
+      ],
+      [
+        "h",
+        0,
+        162,
+        176
+      ]
+    ],
+    "note": "The slips are numbered by household, with a second line for children.",
+    "folk": "Merrit",
+    "story": "",
+    "stairs": true
+  },
+  "room_south": {
+    "name": "South Residence",
+    "short": "South",
+    "lot": [
+      "house",
+      1520,
+      1110,
+      330,
+      160,
+      -78,
+      "Town residences"
+    ],
+    "outside": [
+      1442,
+      1151
+    ],
+    "floor": 0,
+    "building": "south",
+    "size": [
+      744,
+      480
+    ],
+    "door": 288,
+    "items": [
+      [
+        "hearth",
+        118,
+        62
+      ],
+      [
+        "books",
+        273,
+        60
+      ],
+      [
+        "cabinet",
+        496,
+        63
+      ],
+      [
+        "table",
+        492,
+        279
+      ],
+      [
+        "chair",
+        414,
+        295
+      ],
+      [
+        "chair",
+        571,
+        295
+      ],
+      [
+        "flowers",
+        62,
+        405
+      ],
+      [
+        "stairs",
+        660,
+        107
+      ]
+    ],
+    "walls": [
+      [
+        "v",
+        368,
+        0,
+        173
+      ],
+      [
+        "h",
+        0,
+        221,
+        173
+      ]
+    ],
+    "note": "A family ledger lists the last seed kept for spring.",
+    "folk": "Della",
+    "story": "",
+    "stairs": true
+  },
+  "room_cart": {
+    "name": "Cart Store",
+    "short": "Store",
+    "lot": [
+      "shed",
+      1882,
+      1041,
+      182,
+      110,
+      17,
+      "Cart store"
+    ],
+    "outside": [
+      1899,
+      1082
+    ],
+    "floor": 0,
+    "building": "cart",
+    "size": [
+      624,
+      408
+    ],
+    "door": 336,
+    "items": [
+      [
+        "wagon",
+        134,
+        106
+      ],
+      [
+        "timber",
+        296,
+        66
+      ],
+      [
+        "crate",
+        440,
+        70
+      ],
+      [
+        "crate",
+        535,
+        70
+      ],
+      [
+        "barrel",
+        65,
+        298
+      ],
+      [
+        "bench",
+        503,
+        279
+      ]
+    ],
+    "walls": [
+      [
+        "h",
+        382,
+        164,
+        242
+      ]
+    ],
+    "note": "The delivery slate names the bakery and ration house.",
+    "folk": "Noll",
+    "story": "",
+    "stairs": false
+  },
+  "room_salt": {
+    "name": "Salt Merchant",
+    "short": "Salt",
+    "lot": [
+      "shop",
+      116,
+      957,
+      199,
+      121,
+      -62,
+      "Salt merchant"
+    ],
+    "outside": [
+      54,
+      998
+    ],
+    "floor": 0,
+    "building": "salt",
+    "size": [
+      672,
+      456
+    ],
+    "door": 192,
+    "items": [
+      [
+        "books",
+        74,
+        57
+      ],
+      [
+        "sacks",
+        212,
+        65
+      ],
+      [
+        "barrel",
+        343,
+        68
+      ],
+      [
+        "counter",
+        191,
+        271
+      ],
+      [
+        "fish",
+        465,
+        294
+      ],
+      [
+        "crate",
+        586,
+        344
+      ],
+      [
+        "stairs",
+        588,
+        107
+      ]
+    ],
+    "walls": [
+      [
+        "v",
+        412,
+        0,
+        173
+      ]
+    ],
+    "note": "A folded invoice lists coarse salt and river fish.",
+    "folk": "Tilda",
+    "story": "",
+    "stairs": true
+  },
+  "room_weave.upper": {
+    "name": "Weaver\u2019s Loft",
+    "short": "Weaver II",
+    "lot": [
+      "townhouse",
+      435,
+      283,
+      202,
+      121,
+      -42,
+      ""
+    ],
+    "outside": [
+      393,
+      324
+    ],
+    "floor": 1,
+    "building": "weave",
+    "size": [
+      528,
+      360
+    ],
+    "door": 444,
+    "items": [
+      [
+        "bed",
+        71,
+        120
+      ],
+      [
+        "cabinet",
+        176,
+        64
+      ],
+      [
+        "books",
+        301,
+        66
+      ],
+      [
+        "chair",
+        78,
+        270
+      ],
+      [
+        "table",
+        158,
+        265
+      ],
+      [
+        "stairs",
+        444,
+        107
+      ]
+    ],
+    "walls": [],
+    "note": "A half-finished red cloak lies across the quilt.",
+    "folk": "",
+    "story": "",
+    "stairs": true
+  },
+  "room_north.upper": {
+    "name": "Manor Chambers",
+    "short": "Manor II",
+    "lot": [
+      "house",
+      1200,
+      300,
+      300,
+      150,
+      -78,
+      "North residences"
+    ],
+    "outside": [
+      1122,
+      341
+    ],
+    "floor": 1,
+    "building": "north",
+    "size": [
+      720,
+      480
+    ],
+    "door": 636,
+    "items": [
+      [
+        "bed",
+        80,
+        134
+      ],
+      [
+        "bed",
+        202,
+        134
+      ],
+      [
+        "cabinet",
+        311,
+        63
+      ],
+      [
+        "books",
+        479,
+        75
+      ],
+      [
+        "table",
+        519,
+        330
+      ],
+      [
+        "chair",
+        598,
+        345
+      ],
+      [
+        "flowers",
+        89,
+        377
+      ],
+      [
+        "stairs",
+        636,
+        107
+      ]
+    ],
+    "walls": [
+      [
+        "v",
+        385,
+        0,
+        239
+      ]
+    ],
+    "note": "A portrait has been turned to face the wall.",
+    "folk": "",
+    "story": "",
+    "stairs": true
+  },
+  "room_linen.upper": {
+    "name": "Linen Loft",
+    "short": "Linen II",
+    "lot": [
+      "townhouse",
+      1832,
+      279,
+      206,
+      120,
+      -42,
+      "Linen Court"
+    ],
+    "outside": [
+      1790,
+      320
+    ],
+    "floor": 1,
+    "building": "linen",
+    "size": [
+      576,
+      384
+    ],
+    "door": 492,
+    "items": [
+      [
+        "bed",
+        89,
+        124
+      ],
+      [
+        "bed",
+        206,
+        124
+      ],
+      [
+        "flowers",
+        331,
+        67
+      ],
+      [
+        "books",
+        477,
+        314
+      ],
+      [
+        "stairs",
+        492,
+        107
+      ]
+    ],
+    "walls": [
+      [
+        "h",
+        0,
+        210,
+        167
+      ]
+    ],
+    "note": "A bright blue ribbon binds two letters together.",
+    "folk": "",
+    "story": "",
+    "stairs": true
+  },
+  "room_bell.upper": {
+    "name": "Brass Bell Guest Rooms",
+    "short": "Inn II",
+    "lot": [
+      "inn",
+      217,
+      609,
+      237,
+      135,
+      2,
+      "The Brass Bell"
+    ],
+    "outside": [
+      219,
+      650
+    ],
+    "floor": 1,
+    "building": "bell",
+    "size": [
+      864,
+      528
+    ],
+    "door": 780,
+    "items": [
+      [
+        "bed",
+        82,
+        124
+      ],
+      [
+        "cabinet",
+        204,
+        65
+      ],
+      [
+        "bed",
+        372,
+        124
+      ],
+      [
+        "books",
+        486,
+        69
+      ],
+      [
+        "bed",
+        640,
+        128
+      ],
+      [
+        "table",
+        186,
+        395
+      ],
+      [
+        "chair",
+        106,
+        404
+      ],
+      [
+        "flowers",
+        753,
+        373
+      ],
+      [
+        "stairs",
+        780,
+        107
+      ]
+    ],
+    "walls": [
+      [
+        "v",
+        280,
+        0,
+        239
+      ],
+      [
+        "v",
+        561,
+        0,
+        239
+      ],
+      [
+        "h",
+        0,
+        239,
+        126
+      ],
+      [
+        "h",
+        280,
+        239,
+        143
+      ],
+      [
+        "h",
+        561,
+        239,
+        129
+      ]
+    ],
+    "note": "An old pilgrimage token rests on the pillow.",
+    "folk": "",
+    "story": "",
+    "stairs": true
+  },
+  "room_bakery.upper": {
+    "name": "Anja\u2019s Quarters",
+    "short": "Bakery II",
+    "lot": [
+      "house",
+      630,
+      620,
+      300,
+      180,
+      -70,
+      "Anja's bakery"
+    ],
+    "outside": [
+      560,
+      661
+    ],
+    "floor": 1,
+    "building": "bakery",
+    "size": [
+      576,
+      384
+    ],
+    "door": 492,
+    "items": [
+      [
+        "bed",
+        74,
+        127
+      ],
+      [
+        "cabinet",
+        182,
+        58
+      ],
+      [
+        "flowers",
+        328,
+        65
+      ],
+      [
+        "table",
+        142,
+        283
+      ],
+      [
+        "chair",
+        220,
+        297
+      ],
+      [
+        "books",
+        489,
+        309
+      ],
+      [
+        "stairs",
+        492,
+        107
+      ]
+    ],
+    "walls": [],
+    "note": "A flour-dusted family recipe calls for honey.",
+    "folk": "",
+    "story": "",
+    "stairs": true
+  },
+  "room_ration.upper": {
+    "name": "Ration Loft",
+    "short": "Rations II",
+    "lot": [
+      "house",
+      660,
+      1050,
+      260,
+      130,
+      -40,
+      "Ration house"
+    ],
+    "outside": [
+      620,
+      1091
+    ],
+    "floor": 1,
+    "building": "ration",
+    "size": [
+      672,
+      432
+    ],
+    "door": 588,
+    "items": [
+      [
+        "sacks",
+        78,
+        76
+      ],
+      [
+        "sacks",
+        194,
+        76
+      ],
+      [
+        "sacks",
+        310,
+        76
+      ],
+      [
+        "crate",
+        438,
+        71
+      ],
+      [
+        "barrel",
+        94,
+        306
+      ],
+      [
+        "ledger",
+        493,
+        302
+      ],
+      [
+        "stairs",
+        588,
+        107
+      ]
+    ],
+    "walls": [
+      [
+        "v",
+        375,
+        0,
+        168
+      ]
+    ],
+    "note": "Half the bins are marked empty.",
+    "folk": "",
+    "story": "",
+    "stairs": true
+  },
+  "room_south.upper": {
+    "name": "South Sleeping Rooms",
+    "short": "South II",
+    "lot": [
+      "house",
+      1520,
+      1110,
+      330,
+      160,
+      -78,
+      "Town residences"
+    ],
+    "outside": [
+      1442,
+      1151
+    ],
+    "floor": 1,
+    "building": "south",
+    "size": [
+      648,
+      432
+    ],
+    "door": 564,
+    "items": [
+      [
+        "bed",
+        81,
+        125
+      ],
+      [
+        "bed",
+        214,
+        125
+      ],
+      [
+        "books",
+        420,
+        66
+      ],
+      [
+        "table",
+        493,
+        308
+      ],
+      [
+        "chair",
+        414,
+        319
+      ],
+      [
+        "stairs",
+        564,
+        107
+      ]
+    ],
+    "walls": [
+      [
+        "v",
+        326,
+        0,
+        210
+      ]
+    ],
+    "note": "A child has drawn a garden on the wall.",
+    "folk": "",
+    "story": "",
+    "stairs": true
+  },
+  "room_salt.upper": {
+    "name": "Merchant\u2019s Quarters",
+    "short": "Salt II",
+    "lot": [
+      "shop",
+      116,
+      957,
+      199,
+      121,
+      -62,
+      "Salt merchant"
+    ],
+    "outside": [
+      54,
+      998
+    ],
+    "floor": 1,
+    "building": "salt",
+    "size": [
+      552,
+      384
+    ],
+    "door": 468,
+    "items": [
+      [
+        "cabinet",
+        72,
+        64
+      ],
+      [
+        "bed",
+        224,
+        117
+      ],
+      [
+        "ledger",
+        101,
+        278
+      ],
+      [
+        "flowers",
+        394,
+        308
+      ],
+      [
+        "stairs",
+        468,
+        107
+      ]
+    ],
+    "walls": [],
+    "note": "An old trading license bears the seal of Vigil.",
+    "folk": "",
+    "story": "",
+    "stairs": true
+  }
+}

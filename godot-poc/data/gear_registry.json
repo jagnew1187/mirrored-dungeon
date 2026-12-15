@@ -214,7 +214,9 @@
     ],
     "set": "",
     "gate": "",
-    "icon": 74
+    "icon": 74,
+    "resource": "hp",
+    "restore": 60
   },
   "iron_sallet": {
     "name": "Patrol sallet",
@@ -2049,5 +2051,138 @@
     "set": "",
     "gate": "",
     "icon": 96
+  },
+  "small_red": {
+    "name": "Minor Health Potion",
+    "slot": "",
+    "category": "consumable",
+    "classes": [],
+    "mods": {},
+    "value": 1,
+    "stack": 5,
+    "rarity": "Common",
+    "description": "Restores 35 health. Shares a 1.5 s potion cooldown.",
+    "hands": 1,
+    "slots": [
+      ""
+    ],
+    "set": "",
+    "gate": "",
+    "icon": 74,
+    "buy_marks": 7,
+    "sell_marks": 3,
+    "resource": "hp",
+    "restore": 35
+  },
+  "red": {
+    "name": "Health Potion",
+    "slot": "",
+    "category": "consumable",
+    "classes": [],
+    "mods": {},
+    "value": 2,
+    "stack": 5,
+    "rarity": "Common",
+    "description": "Restores 90 health. Shares a 1.5 s potion cooldown.",
+    "hands": 1,
+    "slots": [
+      ""
+    ],
+    "set": "",
+    "gate": "",
+    "icon": 74,
+    "buy_marks": 19,
+    "sell_marks": 8,
+    "resource": "hp",
+    "restore": 90
+  },
+  "small_blue": {
+    "name": "Minor Mana Potion",
+    "slot": "",
+    "category": "consumable",
+    "classes": [
+      "mage"
+    ],
+    "mods": {},
+    "value": 0,
+    "stack": 5,
+    "rarity": "Common",
+    "description": "Restores 30 mana. Shares a 1.5 s potion cooldown.",
+    "hands": 1,
+    "slots": [
+      ""
+    ],
+    "set": "",
+    "gate": "",
+    "icon": 74,
+    "buy_marks": 5,
+    "sell_marks": 2,
+    "resource": "mp",
+    "restore": 30
+  },
+  "blue": {
+    "name": "Mana Potion",
+    "slot": "",
+    "category": "consumable",
+    "classes": [
+      "mage"
+    ],
+    "mods": {},
+    "value": 1,
+    "stack": 5,
+    "rarity": "Common",
+    "description": "Restores 70 mana. Shares a 1.5 s potion cooldown.",
+    "hands": 1,
+    "slots": [
+      ""
+    ],
+    "set": "",
+    "gate": "",
+    "icon": 74,
+    "buy_marks": 13,
+    "sell_marks": 5,
+    "resource": "mp",
+    "restore": 70
+  },
+  "loaf": {
+    "name": "Hearth Loaf",
+    "slot": "",
+    "category": "consumable",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 5,
+    "rarity": "Common",
+    "description": "Restores 22 health. Eat from your bag.",
+    "hands": 1,
+    "slots": [
+      ""
+    ],
+    "set": "",
+    "gate": "",
+    "icon": 74,
+    "buy_marks": 4,
+    "sell_marks": 1,
+    "resource": "hp",
+    "restore": 22
+  },
+  "counterfeit_people_mark": {
+    "name": "Counterfeit People's Mark",
+    "description": "A questionable imitation of the occupation's new coinage. Its value depends on who is willing to accept it.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "evidence",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 10,
+    "rarity": "Uncommon",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false
   }
 }

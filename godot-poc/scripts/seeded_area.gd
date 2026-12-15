@@ -22,14 +22,20 @@ func _ready() -> void:
 	authored=jobs.filter(func(j):return j.kind not in ["tree","shrub","rock","log"])
 	jobs.clear();solids.clear();routes.clear()
 	bounds=Gen.v(layout.size)
+	# The inherited scenery pass starts with fixed bounds. Only now is the true perimeter known.
+	for marker in wayposts:
+		var gate:Dictionary=marker.gate
+		if area_id=="road" and gate.id=="bannerfall": gate.pos.x=bounds.x-32
+		if area_id=="we03_wood": gate.pos.y=bounds.y-32
+		marker.setup(area_id,gate)
 	authored.append_array(ArtPlacements.records(area_id,bounds,layout))
 	sites.plan(layout,authored)
 	authored.append_array(sites.buildings)
 	authored.append_array(ArtPlacements.dress(sites,bounds))
 	routes=sites.lanes+sites.trails
 	if area_id=="road":
-		point("we03-main","Pilgrim's Wood ↑",Vector2(650,80),"exit","","we03_wood")
-		point("we03-return","Sealed return trail",Vector2(1510,80),"landmark","Recover the relay rubbing to open this trail.")
+		point("we03-main","Pilgrim's Wood ↑",Vector2(650,32),"exit","","we03_wood")
+		point("we03-return","Sealed return trail",Vector2(1510,32),"landmark","Recover the relay rubbing to open this trail.")
 	else:
 		# The previous cache's prop moves with its quest objective.
 		authored=authored.filter(func(j):return j.kind!="chest")

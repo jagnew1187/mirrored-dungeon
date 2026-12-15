@@ -25,11 +25,14 @@ func refresh() -> void:
 		if not cache.has(area_id):
 			var exits: Array[Vector2]=[]
 			for point in game.area.points:
-				if point.kind=="exit": exits.append(point.pos)
+				if point.kind in ["exit","leave","up","down"]: exits.append(point.pos)
 			var footprints: Array[Rect2]=[]
 			for solid in game.area.solids:
-				if solid.size.x>=48 and solid.size.y>=32: footprints.append(solid)
-			cache[area_id]={"bounds":Rect2(Vector2.ZERO,game.area.bounds),"routes":game.area.routes.duplicate(true),"exits":exits,"footprints":footprints}
+				if game.area.has_meta("map"):
+					var clipped:Rect2=solid.intersection(game.area.get_meta("map"))
+					if clipped.has_area(): footprints.append(clipped)
+				elif solid.size.x>=48 and solid.size.y>=32: footprints.append(solid)
+			cache[area_id]={"bounds":game.area.get_meta("map",Rect2(Vector2.ZERO,game.area.bounds)),"routes":game.area.routes.duplicate(true),"exits":exits,"footprints":footprints}
 			cache_builds+=1
 		geometry=cache[area_id];queue_redraw();marker.queue_redraw()
 	var next_position: Vector2=game.hero.position
@@ -60,9 +63,9 @@ func _draw() -> void:
 		draw_line(corner,corner+Vector2(0,inward.y*8),Color("c2a96b"),1)
 	if geometry.is_empty(): return
 	var title: String={"we03_wood":"PILGRIM'S WOOD","vigil":"VIGIL","road":"OLD MILL ROAD","bannerfall":"BANNERFALL"}.get(area_id,area_id.to_upper())
-	title=title.capitalize()
+	title=game.area.get_meta("caption",title.capitalize())
 	if Typography.BODY_FONT.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,Typography.BADGE).x>size.x-12:
-		title={"we03_wood":"Wood","road":"Mill Rd","bannerfall":"Town","vigil":"Vigil"}.get(area_id,"")
+		title=title.left(8) if game.area.has_meta("caption") else {"we03_wood":"Wood","road":"Mill Rd","bannerfall":"Town","vigil":"Vigil"}.get(area_id,"")
 	draw_string(Typography.BODY_FONT,Vector2(6,14),title,HORIZONTAL_ALIGNMENT_LEFT,size.x-12,Typography.BADGE,Color("c5b27d"))
 	var rect:=map_rect();draw_rect(rect,Color("29332d"));draw_rect(rect,Color("4d5140"),false,1)
 	for footprint in geometry.footprints:

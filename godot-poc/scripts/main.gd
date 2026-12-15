@@ -144,6 +144,10 @@ func enter_area(id: String, restored_health: float=-1.0, entrance: String="", la
 	if is_instance_valid(overlay.minimap): overlay.minimap.refresh()
 
 func create_area(id: String) -> Node2D:
+	if id.begins_with("room_"):
+		var indoor:=preload("res://scripts/area.gd").new()
+		indoor.area_id=id
+		return indoor
 	return load("res://scenes/"+id+".tscn").instantiate()
 
 func retire_area(previous: Node2D) -> void:
@@ -183,6 +187,9 @@ func _physics_process(delta: float) -> void:
 		if is_instance_valid(enemies[i].actor): enemies[i].actor.paused=menu_open
 		else: enemies.remove_at(i)
 	if menu_open: hero.moving=false;return
+	var purse: Dictionary=campaign.data
+	purse.potion_wait=maxf(0,purse.get("potion_wait",0.0)-delta)
+	if selected=="mage": purse.mana=minf(100,purse.get("mana",100.0)+3*delta)
 	abilities.update(delta)
 	if auto_attack and not valid_combat_target(engaged_target): stop_auto_attack()
 	if target!=null and not valid_combat_target(target): target=null
@@ -307,7 +314,7 @@ func enemy_defeated(e: Dictionary) -> void:
 		var item: String=campaign.Gear.LOOT[(population_cycle+int(e.id))%3] if e.random else (campaign.Gear.UPGRADE[selected] if e.id=="captain" else "tonic")
 		if e.role=="enforcer": item="enforcer_seal"
 		campaign.add_loot(reward_id,item,area.area_id,safe_loot_position(e.actor.position))
-		overlay.notify("+%d XP · +%d coins · Loot dropped nearby"%[45 if e.role=="enforcer" else (6 if e.random else 20),15 if e.role=="enforcer" else (3 if e.random else 6)])
+		overlay.notify("+%d XP · +%d Kingdom Marks · Loot dropped nearby"%[45 if e.role=="enforcer" else (6 if e.random else 20),15 if e.role=="enforcer" else (3 if e.random else 6)])
 	refresh_stats();persist()
 	if campaign.progress().level>old_level: overlay.notify("Level %d · stronger for the road ahead."%campaign.progress().level)
 	if engaged_target==e.actor: stop_auto_attack()
@@ -342,7 +349,14 @@ func approach(p: Dictionary) -> void:
 	cancel_approach()
 	if Transitions.automatic(area.area_id,p):
 		if Transitions.trigger_rect(area.area_id,p).has_point(hero.position): interact(p);return
-		path=area.route(hero.position,p.pos);pending=p.duplicate();return
+		# Finish a clicked trip along the road, even if A* approaches the border sideways.
+		var inward:Vector2=Transitions.LINKS[area.area_id][p.id].inward
+		var lead:Vector2=p.pos+inward*96
+		path=area.route(hero.position,lead)
+		if not path.is_empty():
+			path.append_array(area.route(lead,p.pos))
+			pending=p.duplicate()
+		return
 	if hero.position.distance_to(p.pos)<72: interact(p);return
 	var best:=PackedVector2Array();var cost:=INF
 	for i in range(16):
@@ -369,7 +383,7 @@ func interact(p: Dictionary) -> void:
 		var lateral: float=(hero.position-p.pos).dot(tangent)
 		enter_area(link.map,-1.0,p.destination_entrance,lateral);return
 	if p.kind=="stash": overlay.inventory("stash");return
-	if p.kind=="management": overlay.inventory("shop");return
+	if p.kind=="management": overlay.dialogue(p,p.text);return
 	var body: String=p.text
 	if p.kind=="quest":
 		if encounter_complete(): recovered=true;campaign.data.quest="deliver" if campaign.data.quest!="done" else "done";body="The patrol is defeated. You recover the flour for Anja in Bannerfall. Follow the southeast road."
@@ -380,7 +394,7 @@ func interact(p: Dictionary) -> void:
 		var previous_level: int=campaign.progress().level
 		if campaign.claim_bread():
 			refresh_stats()
-			body="You brought the flour. Tonight everyone gets bread. Thank you.\nReward: 100 XP, 35 coins and a baker's keepsake. Collect it beside Anja. The captain drops a class weapon upgrade."
+			body="You brought the flour. Tonight everyone gets bread. Thank you.\nReward: 100 XP, 35 Kingdom Marks and a baker's keepsake. Collect it beside Anja. The captain drops a class weapon upgrade."
 			if campaign.progress().level>previous_level: body+="\nLevel %d reached."%campaign.progress().level
 		else: body="The flour you brought is feeding our neighbors. There is bread to share again."
 	if p.id=="mara" and campaign.data.quest=="done": body="Anja has bread to share again. Rest here with us before your next outing."
@@ -400,8 +414,11 @@ func world_click(pos: Vector2) -> void:
 	for p in area.points:
 		var d:=pos.distance_to(p.pos+Vector2(0,-24))
 		if d<distance: nearest=p;distance=d
-	if not nearest.is_empty(): approach(nearest);return
 	var picked: Node2D=pick_enemy(get_viewport().get_canvas_transform()*pos)
+	# The guardian stands directly on the Watchfire inscription. A body hit
+	# selects it. The interaction button and unobstructed inscription still work.
+	if not nearest.is_empty() and not (nearest.id=="we03-outpost" and picked!=null and picked.has_meta("tactical_name")):
+		approach(nearest);return
 	if picked!=null:
 		cancel_approach(true);target=picked
 		return
@@ -418,6 +435,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			else: overlay.page("defeat" if fallen else ("pause" if started else "title"))
 			return
 		if menu_open: return
+		if event.keycode==KEY_H: quick_use("hp");return
+		if event.keycode==KEY_M and selected=="mage": quick_use("mp");return
 		if event.keycode==KEY_Q: abilities.activate(0);return
 		if event.keycode==KEY_R: abilities.activate(1);return
 		if event.keycode==KEY_I: overlay.page("equipment");return
@@ -520,7 +539,56 @@ func objective() -> String:
 	if campaign.data.quest=="meet_mara": return "Speak to Mara at Vigil Camp"
 	return "Defeat the mill patrol · northeast Old Mill Road (%d/2)"%defeated.size()
 
+func quick_slot(family: String) -> Dictionary:
+	var bag: Array=campaign.data.inventory
+	var preferred: String=campaign.data.quick.get(family,"")
+	var best:={"index":-1,"count":0,"id":"","amount":9999}
+	for i in bag.size():
+		var id: String=bag[i].id
+		var item: Dictionary=campaign.Gear.ITEMS[id]
+		if item.get("resource")!=family or id=="loaf": continue
+		if id==best.id: best.count+=bag[i].count
+		elif id==preferred or (best.id!=preferred or preferred=="") and item.restore<best.amount:
+			best={"index":i,"id":id,"count":bag[i].count,"amount":item.restore}
+	return best
+
+func assign_quick(id: String) -> bool:
+	var item: Dictionary=campaign.Gear.ITEMS[id]
+	if id=="loaf" or not item.has("resource") or not campaign.Gear.allowed(id,selected): return false
+	campaign.data.quick[item.resource]=id
+	campaign.revision+=1
+	return true
+
+func can_drink(family: String) -> bool:
+	if not started or fallen or not is_instance_valid(hero) or hero.health<=0 or campaign.data.get("potion_wait",0)>0: return false
+	if get("tactical")!=null and get("tactical").active: return false
+	return hero.health<hero.max_health if family=="hp" else selected=="mage" and campaign.data.mana<100
+
+func quick_use(family: String) -> bool:
+	if menu_open or not can_drink(family): return false
+	return consume(quick_slot(family).index)
+
+func consume(index: int,from_bag:=false) -> bool:
+	if menu_open and (not from_bag or overlay.page_id!="equipment"): return false
+	if index<0 or index>=campaign.data.inventory.size(): return false
+	var item: Dictionary=campaign.Gear.ITEMS[campaign.data.inventory[index].id]
+	if not item.has("resource") or not can_drink(item.resource): return false
+	if not campaign.Gear.remove(campaign.data.inventory,index): return false
+	var hp: bool=item.resource=="hp"
+	var old: float=hero.health if hp else campaign.data.mana
+	var value:=minf(hero.max_health if hp else 100,old+item.restore)
+	if hp: hero.health=value
+	else: campaign.data.mana=value
+	campaign.data.potion_wait=1.5
+	campaign.revision+=1
+	overlay.notify("+%d "%ceili(value-old)+("health" if hp else "mana"))
+	persist()
+	return true
+
 func use_tonic(index: int) -> bool:
+	if get("tactical")==null or not get("tactical").active:
+		if index<0 or index>=campaign.data.inventory.size() or campaign.data.inventory[index].id!="tonic": return false
+		return consume(index,true)
 	if fallen or hero.health>=hero.max_health or index<0 or index>=campaign.data.inventory.size(): return false
 	if campaign.data.inventory[index].id!="tonic": return false
 	campaign.Gear.remove(campaign.data.inventory,index);campaign.revision+=1
@@ -597,7 +665,10 @@ func update_auto_travel(previous_position: Vector2) -> bool:
 		if gate.id==arrival_exit_suppressed:
 			if not region.grow(12).has_point(hero.position): arrival_exit_suppressed=""
 			continue
-		if elapsed>=transition_until and region.has_point(hero.position):
+		# Parallel movement on a perimeter street must never mean leaving town.
+		var outward:Vector2=-Transitions.LINKS[area.area_id][gate.id].inward
+		var step:Vector2=hero.position-previous_position
+		if elapsed>=transition_until and region.has_point(hero.position) and (step.dot(outward)>step.length()*.25 or pending.get("id","")==gate.id):
 			interact(gate);return true
 	return false
 
@@ -618,6 +689,7 @@ func nearby_interaction() -> Dictionary:
 	for p in area.points:
 		if Transitions.automatic(area.area_id,p): continue
 		var gap: float=hero.position.distance_to(p.pos)
+		if gap<90 and area.area_id.begins_with("room_") and not area.line_clear(hero.position,p.pos): continue
 		if gap<distance and gap<interaction_radius(p): nearest=p;distance=gap
 	return nearest
 

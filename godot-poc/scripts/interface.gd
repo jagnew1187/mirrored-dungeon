@@ -21,6 +21,7 @@ var hint:=preload("res://scripts/world_hint.gd").new()
 var toast: Label
 var attack_button: Button
 var ability_buttons: Array[Button]=[]
+var potions: Array[Button]=[]
 var combat_touches: Dictionary={}
 var page_id: String="title"
 var toast_time:=0.0
@@ -33,6 +34,8 @@ var creation_name: LineEdit
 var creation_begin: Button
 var sheet_character_id: String="protagonist"
 var sheet_compact:=false
+var merchant: String=""
+var trading:=false
 var bag_mode: String="inventory"
 var bag_page:=0
 var bag_sort: String="name"
@@ -100,7 +103,18 @@ func _ready() -> void:
 	attack_button=Button.new();attack_button.focus_mode=Control.FOCUS_NONE;attack_button.button_down.connect(func():game.attack_held=true;game.request_attack());attack_button.button_up.connect(func():game.attack_held=false);root.add_child(attack_button);add_combat_face(attack_button,-1)
 	for i in range(2):
 		var button:=Button.new();button.focus_mode=Control.FOCUS_NONE;button.pressed.connect(func():game.abilities.activate(i));root.add_child(button);ability_buttons.append(button);add_combat_face(button,i)
-	controls=Label.new();controls.text="WASD / arrows · Move\nC / I · Character   J · Journal   E · Interact";controls.add_theme_font_size_override("font_size",Palette.LABEL);root.add_child(controls)
+	for family in ["hp","mp"]:
+		var vial:=Button.new()
+		vial.focus_mode=Control.FOCUS_NONE
+		vial.pressed.connect(func():game.quick_use(family))
+		root.add_child(vial)
+		potions.append(vial)
+		var face:=preload("res://scripts/potion_face.gd").new()
+		face.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		face.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+		vial.add_child(face)
+		face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	controls=Label.new();controls.text="WASD / arrows · Move\nC / I · Character   J · Journal   E · Interact   H · Heal   M · Mana";controls.add_theme_font_size_override("font_size",Palette.LABEL);root.add_child(controls)
 	objective_label=Label.new();objective_label.add_theme_font_size_override("font_size",Palette.TOOLTIP);objective_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;root.add_child(objective_label)
 	target_label=Label.new();target_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;target_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;target_label.add_theme_color_override("font_color",Palette.GOLD);root.add_child(target_label)
 	toast=Label.new();toast.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;toast.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;toast.add_theme_color_override("font_color",Palette.GOLD);root.add_child(toast)
@@ -133,6 +147,38 @@ func sync_gameplay_visibility() -> void:
 	controls.visible=exploring and not tactical and not game.presentation.touch_mode and ui_size.x>850
 	objective_label.visible=exploring and not tactical and game.presentation.profile!="Phone"
 	if not exploring or tactical: interact_button.hide()
+	refresh_potions()
+
+func refresh_potions() -> void:
+	for i in potions.size():
+		var vial:=potions[i]
+		vial.visible=game.started and not game.menu_open and not game.fallen and (game.get("tactical")==null or not game.tactical.active) and (i==0 or game.selected=="mage")
+		if not vial.visible:continue
+		var family: String=["hp","mp"][i]
+		var slot: Dictionary=game.quick_slot(family)
+		var key: String=["H","M"][i]
+		vial.disabled=slot.count==0 or not game.can_drink(family)
+		vial.get_child(0).refresh(slot,game.campaign.data.potion_wait,key,not vial.disabled)
+		vial.tooltip_text=key+" · "+(game.campaign.Gear.ITEMS[slot.id].name if slot.count else "Empty")
+
+func layout_potions() -> void:
+	var length:=maxf(48,ceilf(44/preferences.ui_scale))
+	var phone: bool=game.presentation.profile=="Phone"
+	for i in potions.size():
+		var vial:=potions[i]
+		var box:=Palette.panel(Color("191821ef"),1,Color("bb9552"))
+		box.set_corner_radius_all(12)
+		for state in ["normal","disabled","hover","pressed"]: vial.add_theme_stylebox_override(state,box)
+		vial.size=Vector2.ONE*length
+		if phone and ui_size.x>ui_size.y:
+			var start:=ui_size.x-218
+			if ui_size.y-82-length<menu_button.position.y+menu_button.size.y+4: start=menu_button.position.x-2*length-12
+			vial.position=Vector2(start+i*(length+5),ui_size.y-82-length)
+		elif phone:
+			vial.position=Vector2(ui_size.x-154+i*(length+6),ui_size.y-154-length)
+			interact_button.position.y=ui_size.y-164-length-interact_button.size.y
+		else:
+			vial.position=Vector2(ability_buttons[0].position.x-length-10,ui_size.y-18-length-i*(length+8))
 
 func restore_gameplay_hud() -> void:
 	# Idempotent mode handoff: reuse controls/connections and discard old touch ownership.
@@ -161,7 +207,7 @@ func relayout() -> void:
 	if page_id=="dialogue":
 		var phone_landscape: bool=game.presentation.profile=="Phone" and ui_size.y<500
 		window.size=Vector2(minf(920,ui_size.x-24),ui_size.y*(.55 if phone_landscape else (.33 if ui_size.x>=900 else (.55 if ui_size.y<500 else .45))))
-		if civilian_dialogue: window.size.y=minf(ui_size.y-24,maxf(window.size.y,276))
+		if civilian_dialogue or not merchant.is_empty(): window.size.y=minf(ui_size.y-24,maxf(window.size.y,276))
 		window.position=Vector2((ui_size.x-window.size.x)/2,ui_size.y-window.size.y-12)
 	hud.position=Vector2(18,16);hud.size=Vector2(minf(328,ui_size.x*.43),104)
 	configure_hud(game.presentation.profile=="Phone")
@@ -203,6 +249,7 @@ func relayout() -> void:
 	for button in [attack_button,menu_button,character_button,interact_button]+ability_buttons:
 		style_game_button(button,game.presentation.profile=="Phone")
 	layout_navigation()
+	layout_potions()
 	if page_id=="characters" and is_instance_valid(creation_name) and creation_name.has_focus(): scroll.call_deferred("ensure_control_visible",creation_name)
 	status_strip.position=hud.position+Vector2(0,hud.size.y+2)
 	refresh_prompts()
@@ -306,7 +353,7 @@ func refresh_prompts() -> void:
 		if game.presentation.profile=="Phone" and game.presentation.touch_mode and game.abilities.remaining[i]>0: suffix=" %ds"%ceili(game.abilities.remaining[i])
 		ability_buttons[i].text=game.presentation.action_prompt(label,"Q" if i==0 else "R")+suffix
 		ability_buttons[i].tooltip_text=game.presentation.action_prompt(full_name,"Q" if i==0 else "R")
-		ability_buttons[i].disabled=game.abilities.remaining[i]>0 or game.abilities.active>=0
+		ability_buttons[i].disabled=game.abilities.remaining[i]>0 or game.abilities.active>=0 or (game.selected=="mage" and game.campaign.data.get("mana",100)<game.abilities.DATA.mage[i].mana)
 	var attack_name: String="Attack" if game.presentation.profile=="Phone" else {"knight":"Sword strike","mage":"Arcane bolt","rogue":"Throw dagger"}[game.selected]
 	attack_button.text=game.presentation.action_prompt(attack_name,"Space")+("\n%.1fs"%game.cooldown if game.cooldown>0 else ("" if game.presentation.profile=="Phone" else "\nReady"))
 
@@ -332,9 +379,12 @@ func clear(id: String) -> void:
 	for parent in [content,footer]:
 		for child in parent.get_children(): parent.remove_child(child);child.queue_free()
 	scroll.scroll_vertical=0;veil.color=Color(.025,.03,.04,.9);tooltip_panel.hide();tooltip_label.text="";veil.show();window.show()
-	for control in [hud,attack_button,controls,toast,objective_label,target_label,menu_button,character_button]+ability_buttons: control.hide()
+	for control in [hud,attack_button,controls,toast,objective_label,target_label,menu_button,character_button]+ability_buttons+potions: control.hide()
 	relayout()
 func close() -> void:
+	merchant=""
+	trading=false
+	bag_mode="inventory"
 	inventory_gesture.reset(true)
 	hide_item_popup()
 	if game.fallen: return
@@ -389,12 +439,12 @@ func page(id: String) -> void:
 			text("A G N E W   F O R G E",Palette.META,Palette.MUTED)
 			text("Mirrored Dungeon",Palette.TITLE,Palette.PAPER)
 			text("T H E   L A S T   V I G I L",Palette.LABEL,Palette.GOLD)
-			text("CITY-01   \u00b7   Separate saves",Palette.TOOLTIP,Palette.MUTED)
+			text("ECON-01A   \u00b7   Separate saves",Palette.TOOLTIP,Palette.MUTED)
 			var has_save: bool=sorted_slots().any(func(e):return not e.record.is_empty())
 			option("Continue",continue_latest,not has_save);option("New Campaign",func():page("characters"));option("Load Campaign",func():slot_page=0;page("slots"));option("Settings",func():page("settings"))
 			footer_button("Quit",func():page("quit"))
 			if game.has_method("city_visit") and not game.started: option("Explore Bannerfall",game.city_visit)
-			if game.has_method("prototype_visit") and not game.started: option("CITY-01 · Living World Walk",game.prototype_visit)
+			if game.has_method("prototype_visit") and not game.started: option("ECON-01A · Living World Walk",game.prototype_visit)
 		"pause":
 			title_header("THE LAST VIGIL","World paused · your road can wait.")
 			option("Resume",close);row_buttons(["Character","Inventory","Journal"],[func():character("Equipment"),func():inventory("inventory"),func():page("journal")])
@@ -591,25 +641,78 @@ func inventory_controls() -> void:
 	for slot_name in game.campaign.Gear.SLOTS: filter.add_item(game.campaign.Gear.LABELS[slot_name])
 	filter.selected=game.campaign.Gear.SLOTS.find(bag_filter)+1;filter.item_selected.connect(func(i):bag_filter="" if i==0 else game.campaign.Gear.SLOTS[i-1];inventory(bag_mode));row.add_child(filter)
 	var classes:=CheckButton.new();classes.text="Usable by class";classes.custom_minimum_size.y=52;classes.button_pressed=compatible_only;classes.toggled.connect(func(on):compatible_only=on;inventory(bag_mode));row.add_child(classes)
+func shop_id() -> String:
+	if not merchant.is_empty() and game.menu_open: return merchant
+	return "camp" if game.at_camp_service() else ""
+
+func trade(mode: String) -> void:
+	if shop_id().is_empty(): return
+	trading=true
+	bag_filter=""
+	compatible_only=false
+	sheet_character_id=game.campaign.data.character_id
+	inventory(mode)
+
+func show_purse() -> void:
+	var row:=HBoxContainer.new()
+	row.alignment=BoxContainer.ALIGNMENT_CENTER
+	content.add_child(row)
+	for key in ["kingdom","people"]:
+		var coin:=TextureRect.new()
+		coin.texture=preload("res://scripts/mark_art.gd").icon(key)
+		coin.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+		coin.custom_minimum_size=Vector2(32,32)
+		coin.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(coin)
+		var amount:=Label.new()
+		amount.add_theme_font_size_override("font_size",15)
+		amount.text=str(game.campaign.data.gold if key=="kingdom" else game.campaign.data.people)+(" Kingdom" if key=="kingdom" else " People’s")
+		amount.add_theme_color_override("font_color",Palette.GOLD)
+		row.add_child(amount)
+	if not trading: text(game.campaign.Gear.marks(game.campaign.balance()),16,Palette.GOLD)
+
 func inventory(mode: String, reset:=true) -> void:
-	if mode in ["stash","shop","recovery"] and not game.at_camp_service(): mode="inventory"
+	if mode in ["stash","recovery"] and not game.at_camp_service(): mode="inventory"
+	if mode=="shop" and shop_id().is_empty(): mode="inventory"
 	if reset: bag_page=0
-	bag_mode=mode;character("Inventory")
+	bag_mode=mode
+	if trading and not shop_id().is_empty():
+		character_tab="Inventory"
+		clear("trade")
+		var title:=text(game.campaign.Gear.VENDORS[shop_id()].name,22,Palette.GOLD)
+		show_purse()
+		if window.size.y<460 and window.size.x>615:
+			var purse:=content.get_child(-1)
+			var header:=HBoxContainer.new()
+			content.add_child(header)
+			title.reparent(header)
+			purse.reparent(header)
+			footer_button("Buy",func():trade("shop"))
+			footer_button("Sell",func():trade("inventory"))
+		else:
+			row_buttons(["Buy","Sell"],[func():trade("shop"),func():trade("inventory")])
+		build_inventory()
+		focus_first()
+	else: character("Inventory")
 func build_inventory() -> void:
 	inventory_builds+=1;var model=sheet_model()
 	recovery_notice()
 	var built_revision: int=model.revision
-	if game.at_camp_service(): row_buttons(["Backpack","Stash","Supplies"],[func():inventory("inventory"),func():inventory("stash"),func():inventory("shop")])
-	else: text("Stash and trading are available at Vigil's chest and supply table.",14,Palette.MUTED)
-	var list: Array=model.data.recovery if bag_mode=="recovery" else (model.data.stash if bag_mode=="stash" else (model.Gear.SHOP.filter(func(id):return model.Gear.allowed(id,model.data["class"])) if bag_mode=="shop" else model.data.inventory))
-	inventory_controls()
+	if trading:
+		if window.size.y>=460: text("1 Kingdom Mark = 3 People’s Marks",15,Palette.MUTED)
+	elif game.at_camp_service(): row_buttons(["Backpack","Stash","Supplies"],[func():inventory("inventory"),func():inventory("stash"),func():inventory("shop")])
+	else: text("Visit a merchant to trade. Your stash is at Vigil.",14,Palette.MUTED)
+	var list: Array=model.data.recovery if bag_mode=="recovery" else (model.data.stash if bag_mode=="stash" else (model.Gear.stock(shop_id()).filter(func(id):return model.Gear.allowed(id,model.data["class"])) if bag_mode=="shop" else model.data.inventory))
+	if not trading: inventory_controls()
 	var view: Array=[]
-	if bag_mode=="shop":
+	if trading: view=range(list.size())
+	elif bag_mode=="shop":
 		var catalog: Dictionary=model.data.duplicate(false);catalog.inventory=list.map(func(id):return {"id":id,"count":1})
 		view=model.Rules.indices(catalog,"inventory",bag_sort,bag_filter,compatible_only)
 	else: view=model.Rules.indices(model.data,bag_mode,bag_sort,bag_filter,compatible_only)
 	var capacity: int=model.Migration.RECOVERY_CAPACITY if bag_mode=="recovery" else (model.Gear.STASH_CAPACITY if bag_mode=="stash" else (list.size() if bag_mode=="shop" else model.Gear.CAPACITY))
-	text({"inventory":"BACKPACK","stash":"PROTECTED STASH","shop":"CAMP SUPPLIES","recovery":"MIGRATION RECOVERY"}[bag_mode]+" · %d / %d · %d coins"%[list.size(),capacity,model.data.gold],18,Palette.GOLD)
+	if not trading: show_purse()
+	text({"inventory":"SELL · BACKPACK" if trading else "BACKPACK","stash":"PROTECTED STASH","shop":"BUY","recovery":"MIGRATION RECOVERY"}[bag_mode]+" · %d / %d"%[list.size(),capacity],18,Palette.GOLD)
 	grid=GridContainer.new();grid.columns=2 if window.size.x<560 else (4 if window.size.x<850 else 6);grid.add_theme_constant_override("h_separation",8);grid.add_theme_constant_override("v_separation",8);content.add_child(grid)
 	var display_capacity: int=capacity if bag_filter.is_empty() and not compatible_only else view.size()
 	bag_page=clampi(bag_page,0,maxi(0,ceili(display_capacity/12.0)-1))
@@ -618,25 +721,56 @@ func build_inventory() -> void:
 		if cell>=view.size(): button.text="—\nEmpty";button.disabled=true;continue
 		var index: int=view[cell]
 		var id: String=list[index] if bag_mode=="shop" else list[index].id;var item: Dictionary=model.Gear.ITEMS[id]
-		button.text=item.name+"\n"+("%d coins"%(item.value*2) if bag_mode=="shop" else "×%d"%list[index].count)+(" · Equipped" if id in model.data.equipped.values() else "")
+		button.text=item.name+"\n"+(model.Gear.marks(model.Gear.price(id,true),true) if bag_mode=="shop" else "×%d"%list[index].count+(" · "+model.Gear.marks(model.Gear.price(id,false),true) if trading and id not in ["charm","enforcer_seal",model.Gear.FALSE_MARK] else ""))+(" · Equipped" if id in model.data.equipped.values() else "")
+		if trading and id==model.Gear.FALSE_MARK: button.text+=" · Refused"
 		button.text+=(" · F" if id in model.data.favorites else "")+(" · L" if id in model.data.locks else "")
 		button.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;button.icon=Palette.item_icon(id);button.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER;button.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP;button.expand_icon=true;button.add_theme_constant_override("icon_max_width",40);button.add_theme_color_override("font_color",Palette.rarity(item.rarity))
 		button.mouse_entered.connect(func():set_tooltip(id));button.focus_entered.connect(func():set_tooltip(id));button.pressed.connect(func():
 			if inventory_gesture.button_inspection_allowed(): inspect_item(id,index,bag_mode)
 		)
-		if bag_mode=="inventory": inventory_gesture.bind(button,id,index,built_revision,sheet_character_id)
+		if bag_mode=="inventory" and item.has("resource") and game.quick_slot(item.resource).id==id: button.text+=" · Quick"
+		if bag_mode=="inventory" and not trading: inventory_gesture.bind(button,id,index,built_revision,sheet_character_id)
 		button.mouse_exited.connect(func():
 			if not popup_pinned: item_popup.hide())
 		button.gui_input.connect(func(event):
-			if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_RIGHT and bag_mode=="inventory": quick_equip(id,index,built_revision))
+			if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_RIGHT and bag_mode=="inventory" and not trading: quick_equip(id,index,built_revision))
 	if display_capacity>12: pagination(bag_page,ceili(display_capacity/12.0),func(value):bag_page=value;inventory(bag_mode,false))
-	if game.at_camp_service(): footer_button("Rest",func():game.hero.health=game.hero.max_health;notify("Rested and ready.");close())
+	if not trading and game.at_camp_service(): footer_button("Rest",func():game.hero.health=game.hero.max_health;notify("Rested and ready.");close())
+	if trading:
+		footer_button("Leave",close)
+		return
 	ownership_list()
 	tooltip_panel.show();tooltip_label.text="Select to inspect. Double-tap or double-click the same item to equip; right-click also equips.\nE = equipped copy · F = favorite · L = locked (all copies)."
 	footer_button("Close",close)
+func merchant_for(p: Dictionary) -> String:
+	var id: String=p.get("id","")
+	if id=="roster" and game.area.area_id=="vigil": return "camp"
+	if (id=="inside:Tilda" and game.area.area_id=="room_salt") or id=="life01:tilda": return "general"
+	if id.get_slice("|",0)=="life01:tomas": return "travel"
+	if id in ["oren","anja"]: return id
+	return ""
+
 func dialogue(p: Dictionary, body: String, choices: Array=[]) -> void:
 	if choices.is_empty() and body.length()<130 and p.get("kind","")=="boy":
 		bubble.text=str(p.name)+"\n"+body;bubble_position=p.pos;bubble_time=5;return
+	merchant=merchant_for(p)
+	var collector: bool=p.get("id","")=="inside:Sol" and game.area.area_id=="room_bell"
+	var carried: int=game.campaign.false_count()
+	if carried>0 and merchant!="":
+		var warnings: Dictionary={
+			"oren":"See that broken rim? The grain stamp is off. I won’t take those.",
+			"general":"Six bad marks in one morning. I check every wheat coin now.",
+			"camp":"Keep those imitations out of the supply purse.",
+			"anja":"I can’t pay the miller with false marks.",
+			"travel":"A fence might take those. Try Sol at the Brass Bell."
+		}
+		body+="\n\n"+warnings[merchant]
+	if collector:
+		if game.campaign.data.claims.has(game.campaign.Gear.COLLECTOR_CLAIM):
+			body+="\n\nTwo samples are enough. I’m still comparing the marks."
+		else:
+			body+="\n\nA back-room collector wants two false wheat coins to compare. I’ll pay one genuine People’s Mark for the pair, once. Check the Salt Merchant’s invoice and the pilgrim cache."
+			if game.campaign.Gear.FALSE_MARK in game.campaign.data.locks: body+=" Unlock them in your bag first."
 	civilian_dialogue=p.get("kind","")=="civilian"
 	clear("dialogue");veil.hide();relayout()
 	var line:=HBoxContainer.new();line.add_theme_constant_override("separation",12);content.add_child(line)
@@ -652,9 +786,29 @@ func dialogue(p: Dictionary, body: String, choices: Array=[]) -> void:
 			if choice.has("next"): dialogue(p,choice.next,choice.get("choices",[]))
 			else: close(),choice.get("disabled",false))
 		button.custom_minimum_size.y=44
+	if collector and carried>=2 and not game.campaign.data.claims.has(game.campaign.Gear.COLLECTOR_CLAIM) and game.campaign.Gear.FALSE_MARK not in game.campaign.data.locks:
+		var expected: int=game.campaign.revision
+		footer_button("Sell pair",func():confirm_samples(expected))
+	if not merchant.is_empty():
+		footer_button("Buy",func():trade("shop"))
+		footer_button("Sell",func():trade("inventory"))
 	var done:=footer_button("Continue" if choices.is_empty() else "Leave",close)
 	if choices.is_empty(): done.grab_focus()
 	else: focus_first()
+func confirm_samples(expected: int) -> void:
+	clear("samples")
+	text("Sol · The Brass Bell",22,Palette.GOLD)
+	text("Hand over 2 Counterfeit People's Marks for 1 genuine People's Mark? This is a one-time sale.",17)
+	show_purse()
+	option("Confirm sale",func():
+		if page_id!="samples" or not game.menu_open or game.area.area_id!="room_bell": return
+		var sold: bool=game.campaign.sell_samples(expected)
+		if sold: game.persist()
+		close()
+		notify("Sol bought two samples · +1 People's Mark" if sold else "Sale cancelled. Check your backpack.")
+	)
+	footer_button("Cancel",close)
+
 func notify(value: String) -> void: toast_action.clear();toast.text=value;toast_time=5
 func notify_action(prefix: String, action: String, shortcut: String) -> void:
 	toast_action.assign([prefix,action,shortcut]);toast_time=5;refresh_prompts()
@@ -679,6 +833,7 @@ func _process(delta: float) -> void:
 	if game.menu_open: return
 	if not game.menu_open:
 		update_label(objective_label,game.objective());update_label(status,("%s · %s\n%d / %d" if game.presentation.profile=="Phone" else "%s · %s\n%d / %d health")%[game.campaign.data.name,game.selected.capitalize(),ceili(game.hero.health),game.hero.max_health])
+		if game.selected=="mage": status.text+=" · %d MP"%floori(game.campaign.data.get("mana",100))
 		health.max_value=game.hero.max_health;health.value=game.hero.health
 		update_label(target_label,(str(game.target.get_meta("tactical_name",game.enemy_ai.DATA[game.target.role].name))+"\n%d / %d"%[ceili(game.target.health),game.target.max_health]) if is_instance_valid(game.target) else "")
 		var nearby: Dictionary=game.nearby_interaction()
@@ -689,7 +844,7 @@ func occlusion_rects(include_hint:=true) -> Array[Rect2]:
 	var result: Array[Rect2]=[]
 	if include_hint and hint.visible: result.append(hint.get_global_rect())
 	if minimap.visible: result.append(minimap.get_global_rect())
-	for control in [hud,objective_label,target_label,menu_button,character_button,interact_button,attack_button,controls]+ability_buttons:
+	for control in [hud,objective_label,target_label,menu_button,character_button,interact_button,attack_button,controls]+ability_buttons+potions:
 		if control.visible: result.append(control.get_global_rect().grow(4))
 	if toast.visible and toast_time>0: result.append(toast.get_global_rect())
 	if status_strip.visible:
@@ -730,7 +885,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled();return
 	if game.menu_open or not event.pressed: return
 	if event.index==game.touch_id: get_viewport().set_input_as_handled();return
-	var buttons: Array[Button]=ability_buttons.duplicate();buttons.append(attack_button);buttons.append(character_button);buttons.append(menu_button);buttons.append(interact_button)
+	var buttons: Array[Button]=ability_buttons.duplicate();buttons.append(attack_button);buttons.append(character_button);buttons.append(menu_button);buttons.append(interact_button);buttons.append_array(potions)
 	for button in buttons:
 		if button.visible and button.get_global_rect().has_point(event.position):
 			if not button.disabled and not combat_touches.values().has(button): combat_touches[event.index]=button;button.button_down.emit()
@@ -791,8 +946,17 @@ func inspect_item(id: String, index: int, mode: String, target: String="") -> vo
 	var model=sheet_model();var item: Dictionary=model.Gear.ITEMS[id];var expected: int=model.revision
 	if target.is_empty(): target=model.Rules.target_slot(id,model.data.equipped)
 	show_item_popup(id,target,false,true)
+	if trading and mode=="inventory":
+		if id==model.Gear.FALSE_MARK: popup_option("Refused · counterfeit",func():pass,true)
+		elif id in ["charm","enforcer_seal"] or id in model.data.locks: popup_option("Protected · cannot sell",func():pass,true)
+		else:
+			var proceeds: String=model.Gear.marks(model.Gear.price(id,false))
+			popup_option("Sell · "+proceeds,func():confirm_transaction("Sell one "+item.name+" for "+proceeds+"?",func():return model.sell(index),expected))
+		return
 	if mode=="shop":
-		popup_option("Buy one · %d coins"%(item.value*2),func():confirm_transaction("Buy "+item.name+" for %d coins?"%(item.value*2),func():return model.buy(id),expected))
+		var shop:=shop_id()
+		var cost: String=model.Gear.marks(model.Gear.price(id,true))
+		popup_option("Buy · "+cost,func():confirm_transaction("Buy "+item.name+" for "+cost+"?",func():return model.buy(id,shop),expected))
 	elif mode=="recovery": popup_option("Recover one to backpack",func():apply_inventory(func():return model.recover_item(index),expected))
 	elif mode=="stash": popup_option("Withdraw one",func():apply_inventory(func():return model.transfer(index,false),expected))
 	else:
@@ -802,10 +966,15 @@ func inspect_item(id: String, index: int, mode: String, target: String="") -> vo
 				if alternative!=target: popup_option("Compare in "+model.Gear.LABELS[alternative],func():inspect_item(id,index,mode,alternative))
 		popup_option("Unfavorite" if id in model.data.favorites else "Favorite",func():apply_inventory(func():return model.toggle_flag(id,"favorites"),expected))
 		popup_option("Unlock" if id in model.data.locks else "Lock against sale",func():apply_inventory(func():return model.toggle_flag(id,"locks"),expected))
-		if id=="tonic" and sheet_character_id==game.campaign.data.character_id: popup_option("Drink · "+("Already at full health" if game.hero.health>=game.hero.max_health else "restore 60 health"),func():apply_inventory(func():return game.use_tonic(index),expected),game.hero.health>=game.hero.max_health)
+		if not trading and item.has("resource") and sheet_character_id==game.campaign.data.character_id and model.Gear.allowed(id,game.selected):
+			popup_option(("Eat" if id=="loaf" else "Drink")+" · +%d "%item.restore+item.resource.to_upper(),func():apply_inventory(func():return game.consume(index,true),expected),not game.can_drink(item.resource))
+			if id!="loaf":
+				popup_option("Quick slot · "+item.name,func():apply_inventory(func():return game.assign_quick(id),expected))
 		if game.at_camp_service():
 			popup_option("Deposit one in stash",func():apply_inventory(func():return model.transfer(index,true),expected))
-			popup_option("Sell one · %d coins"%item.value,func():confirm_transaction("Sell one "+item.name+" for %d coins?"%item.value,func():return model.sell(index),expected))
+		if not shop_id().is_empty() and id not in ["charm","enforcer_seal",model.Gear.FALSE_MARK]:
+			var proceeds: String=model.Gear.marks(model.Gear.price(id,false))
+			popup_option("Sell · "+proceeds,func():confirm_transaction("Sell one "+item.name+" for "+proceeds+"?",func():return model.sell(index),expected))
 func equipped_item(slot_name: String) -> void:
 	var model=sheet_model()
 	if not model.data.equipped.has(slot_name): return
@@ -815,7 +984,7 @@ func equipped_item(slot_name: String) -> void:
 	popup_option("Unequip to backpack",func():apply_inventory(func():return model.unequip(slot_name),expected))
 
 func confirm_transaction(message: String, action: Callable, expected: int) -> void:
-	clear("transaction");text(message,24);text("Your balance: %d coins"%game.campaign.data.gold)
+	clear("transaction");text(message,24);show_purse()
 	option("Confirm",func():apply_inventory(action,expected))
 	footer_button("Cancel",func():inventory(bag_mode,false))
 
@@ -845,14 +1014,17 @@ func quick_equip(id: String,index: int,expected: int) -> void:
 func apply_inventory(action: Callable, expected: int) -> void:
 	# A stale button/confirmation cannot operate on an index changed by another click.
 	if expected!=game.campaign.revision: inventory(bag_mode,false);return
-	if bag_mode in ["stash","shop","recovery"] and not game.at_camp_service(): inventory("inventory");return
+	if (bag_mode in ["stash","recovery"] and not game.at_camp_service()) or ((trading or bag_mode=="shop") and shop_id().is_empty()): inventory("inventory");return
 	var was_equipment: bool=page_id=="equipment" and character_tab=="Equipment"
 	var ok: bool=action.call()
 	game.refresh_stats();game.persist()
 	if was_equipment: character("Equipment")
 	else: inventory(bag_mode,false)
 	if ok: tooltip_label.text="Inventory updated. Select an item to inspect its current comparison."
-	if not ok: text(game.campaign.gear_error if not game.campaign.gear_error.is_empty() else "Unable to complete: check space, ownership, class and coins.",16,Color("f1aa8b"))
+	if trading:
+		var message:=text("Trade complete." if ok else game.campaign.gear_error,16,Palette.GOLD if ok else Color("f1aa8b"))
+		content.move_child(message,1)
+	elif not ok: text(game.campaign.gear_error if not game.campaign.gear_error.is_empty() else "Check space, ownership, class and Marks.",16,Color("f1aa8b"))
 
 
 func pagination(current: int, total: int, changed: Callable) -> void:

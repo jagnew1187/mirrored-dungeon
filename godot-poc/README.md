@@ -1,11 +1,7 @@
-# Mirrored Dungeon TC-03
+# Mirrored Dungeon · ECON-01A
 
-Tactical elite combat on the validated Pass 11.5 RC9 baseline. Ordinary enemies retain real-time combat.
+[Play Mirrored Dungeon](https://jagnew1187.github.io/mirrored-dungeon/?v=econ01a-4ef85c87519f)
 
-Play: https://jagnew1187.github.io/mirrored-dungeon/?v=tc03
+Open project.godot in Godot 4.7.2. The main web game uses real-time combat and a separate save library. Existing playtests keep their own URLs.
 
-Choose **TC-03 · Mirror Warden trial**. Visible proximity awareness starts the encounter after a short delay. Attack or an offensive skill can challenge explicitly. You receive a full first turn.
-
-Desktop: Move, click a destination to preview, then click it again or press Enter to confirm. Touch: preview, then Confirm. Violet hazards damage you when ending your turn inside them. Tracking charges lock direction before a full response turn. Pause > Withdraw restores the pre-fight checkpoint and suppresses proximity re-entry until you move beyond 252 units.
-
-Original floor remains default; development controls retain Original/A/B/C. Web export is single-threaded, with preserved iPhone HUD, RC9 rendering, inventory and save behavior. Test artifacts and source checkpoints are kept outside this upload.
+Visit Iva at Vigil for supplies. Use H to heal or M for Mage mana. In Bannerfall, inspect the Salt Merchant’s invoice to investigate counterfeit marks. Sol at the Brass Bell collects samples.

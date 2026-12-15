@@ -70,6 +70,7 @@ func _ready() -> void:
     hud=CanvasLayer.new();hud.set_script(load("res://scripts/tactical_hud.gd"));hud.encounter=self;hud.layer=20;hud.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF;add_child(hud)
 
 func begin(e: Dictionary) -> bool:
+    if not game.tactical_enabled: return false
     if active or game.menu_open or game.fallen: return false
     config=game.tc_data.mirror_warden;navigation.center=Vector2(config.center[0],config.center[1]);navigation.radius=config.radius
     if not navigation.inside(game.hero.position) or not game.area.line_clear(game.hero.position,e.actor.position): game.overlay.notify("Move into the Warden clearing before engaging.");return false
@@ -356,9 +357,8 @@ func restore_controls() -> void:
     game.hero.paused=game.menu_open;game.campaign.error="";hud.deactivate();game.overlay.restore_gameplay_hud();queue_redraw()
 
 func finish_victory() -> void:
-    var actor: Node2D=enemy.actor;restore_controls();game.enemies.erase(enemy);actor.begin_death();actor.moving=false
-    if game.campaign.award(config.id,config.xp,config.gold): game.campaign.add_loot(config.id,config.loot,game.area.area_id,game.safe_loot_position(actor.position))
-    game.refresh_stats();game.persist();game.overlay.notify("Mirror Warden defeated · +45 XP · +15 coins · Loot nearby")
+    restore_controls()
+    game.finish_warden(enemy,config)
 
 func finish_defeat() -> void:
     restore_controls();game.fallen=true;game.hero.health=0;game.hero.begin_death(false);game.persist();game.overlay.page("defeat")

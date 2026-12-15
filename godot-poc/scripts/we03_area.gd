@@ -16,13 +16,19 @@ func _ready() -> void:
 		build_road();build_woodland_detail() # Original seeded geometry before new routes.
 		routes.append([Vector2(650,640),Vector2(560,440),Vector2(650,80)])
 		routes.append([Vector2(1510,80),Vector2(1510,650)])
-		point("we03-main","Pilgrim's Wood ↑",Vector2(650,80),"exit","","we03_wood")
-		point("we03-return","Sealed return trail",Vector2(1510,80),"landmark","The woodland relay opens this old trail.")
+		point("we03-main","Pilgrim's Wood ↑",Vector2(650,32),"exit","","we03_wood")
+		point("we03-return","Sealed return trail",Vector2(1510,32),"landmark","The woodland relay opens this old trail.")
 	else: build_wood()
 	if area_id=="road":
 		for x in [650,1510]: routes.append([Vector2(x,80),Vector2(x,0)])
 	else:
-		for x in [650,1510]: routes.append([Vector2(x,2032),Vector2(x,2112)])
+		for x in [650,1510]: routes.append([Vector2(x,1880),Vector2(x,bounds.y)])
+	# The return branch used to come in diagonally across uncleared trees.
+	for job in jobs.duplicate():
+		if job.kind not in ["tree","rock","shrub","log"]: continue
+		if not wayposts.any(func(post):return post.gate.pos.distance_to(job.pos)<235): continue
+		jobs.erase(job)
+		if job.solid: solids.erase(Rect2(job.pos-Vector2(job.size.x/2,job.size.y),job.size))
 	jobs.append_array(ArtPlacements.records(area_id,bounds))
 	build_ground()
 	grid.region=Rect2i(0,0,int(bounds.x/24),int(bounds.y/24));grid.cell_size=Vector2(24,24);grid.offset=Vector2(12,12)
@@ -83,8 +89,8 @@ func build_wood() -> void:
 	for i in range(120):
 		var p:=Vector2(random.randf_range(60,3012),random.randf_range(180,1950))
 		if road_distance(p)>110 and clear(p,45): decoration(["shrub","rock","log"][i%3],p)
-	point("we03-main","Old Mill Road ↓",Vector2(650,2032),"exit","","road")
-	point("we03-return","Sealed return trail",Vector2(1510,2032),"landmark","Recover the relay rubbing to open this trail.")
+	point("we03-main","Old Mill Road ↓",Vector2(650,bounds.y-32),"exit","","road")
+	point("we03-return","Sealed return trail",Vector2(1510,bounds.y-32),"landmark","Recover the relay rubbing to open this trail.")
 	point("we03-shrine","Pilgrim's Shrine",Vector2(860,1142),"we03","A scratched inscription names a missing pilgrim. Follow the old signal trail northeast to the relay. The western cache trail offers a quieter flank.")
 	point("we03-cache","Hidden pilgrim cache",Vector2(420,862),"we03","A pilgrim left supplies under the roots. The western path circles north of the relay.")
 	point("we03-outpost","Watchfire relay inscription",Vector2(2170,772),"we03","The relay's guardian watches the inscription. Defeat it, then take a rubbing back to Pilgrim's Cross.")

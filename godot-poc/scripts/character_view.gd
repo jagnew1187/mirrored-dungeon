@@ -39,7 +39,7 @@ func invoke(method: String,args: Array) -> bool:
 func equip(index: int,target: String="") -> bool: return invoke("equip",[index,target])
 func unequip(slot_name: String) -> bool: return invoke("unequip",[slot_name])
 func transfer(index: int,deposit: bool) -> bool: return invoke("transfer",[index,deposit])
-func buy(id: String) -> bool: return invoke("buy",[id])
+func buy(id: String,shop: String="camp") -> bool: return invoke("buy",[id,shop])
 func sell(index: int) -> bool: return invoke("sell",[index])
 func toggle_flag(id: String,flag: String) -> bool: return invoke("toggle_flag",[id,flag])
 func recover_item(index: int) -> bool: return invoke("recover_item",[index])

@@ -17,7 +17,7 @@ func setup(region: String,entry: Dictionary) -> void:
 	if outward.x!=0: position.y-=56
 	else:
 		position.x+=79
-		if outward.y<0: position.y+=108
+		if outward.y<0: position.y+=38
 	sealed=gate.kind!="exit"
 	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	set_process(gate.id=="we03-return")
@@ -28,10 +28,10 @@ func _process(_delta: float) -> void:
 func block(x:int,y:int,w:int,h:int,c:String) -> void:
 	draw_rect(Rect2(x,y,w,h),Color(c))
 func _draw() -> void:
-	# Paired boundary stones indicate the exact crossing on interior tracks.
-	if not sealed and (gate.id=="bannerfall" and outward.x>0 or gate.id.begins_with("we03-") and outward.y>0):
+	# Paired stones mark the outer limits of the crossing.
+	if not sealed:
 		for side_index in [-1,1]:
-			var foot:Vector2=gate.pos-position+outward.orthogonal()*side_index*57
+			var foot:Vector2=gate.pos-position+outward.orthogonal()*side_index*68
 			var x:=roundi(foot.x)
 			var y:=roundi(foot.y)
 			block(x-11,y-4,23,6,"352e20")

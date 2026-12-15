@@ -24,6 +24,8 @@ func fresh(kind: String, hero_name := "") -> void:
 	slot="%s_%s_%s"%[kind,Time.get_unix_time_from_system(),Time.get_ticks_usec()]
 	data.version=4;data.character_id="protagonist";data.recovery=[];data.legacy_loadouts=[];data.favorites=[];data.locks=[];data.loadouts=[{"name":"Travel","items":{}},{"name":"Battle","items":{}}];data.inventory=[{"id":"tonic","count":2}];data.stash=[]
 	data.equipped={"weapon":Gear.STARTER[kind],"armor":"coat"};data.loot={};revision+=1;effects.clear()
+	data.economy_version=1;data.people=0;data.potion_wait=0.0;data.quick={}
+	if kind=="mage": data.mana=100.0
 	data.cycle=0;data.respawn_remaining=0.0;data.random_dead=[];data.recovered=false
 	data=Party.migrate(data);data.health=stats().hp
 
@@ -74,6 +76,21 @@ func validate(raw: Variant) -> Dictionary:
 	if not raw.get("gold",0) is float and not raw.get("gold",0) is int: return {}
 	var result: Dictionary=raw.duplicate(true)
 	result.xp=clampi(int(raw.get("xp",0)),0,100000000);result.gold=clampi(int(raw.get("gold",0)),0,100000000)
+	# Legacy gold stays whole Kingdom Marks. Only the remainder is new.
+	if raw.has("economy_version") and (not (raw.economy_version is int or raw.economy_version is float) or raw.economy_version!=1): return {}
+	var remainder: Variant=raw.get("people",0) if raw.has("economy_version") else 0
+	if not (remainder is int or remainder is float) or remainder!=int(remainder) or int(remainder) not in [0,1,2]: return {}
+	result.economy_version=1
+	result.people=int(remainder)
+	for key in ["mana","potion_wait"]:
+		if raw.has(key) and not (raw[key] is float or raw[key] is int): return {}
+	if raw["class"]=="mage": result.mana=clampf(raw.get("mana",100.0),0,100)
+	result.potion_wait=clampf(raw.get("potion_wait",0.0),0,1.5)
+	result.quick={}
+	if raw.get("quick") is Dictionary:
+		for family in ["hp","mp"]:
+			var pref: Variant=raw.quick.get(family)
+			if pref is String and Gear.ITEMS.has(pref) and Gear.ITEMS[pref].get("resource")==family and pref!="loaf": result.quick[family]=pref
 	result.name=str(raw.get("name",raw["class"])).left(24)
 	result.quest=raw.get("quest","meet_mara")
 	if not result.quest in ["meet_mara","patrol","flour","deliver","done"]: return {}
@@ -257,22 +274,65 @@ func transfer(index: int, deposit: bool) -> bool:
 	if not Gear.add(destination,source[index].id,Gear.STASH_CAPACITY if deposit else Gear.CAPACITY): gear_error="Destination is full. Nothing changed.";return false
 	Gear.remove(source,index);revision+=1;return true
 
-func buy(id: String) -> bool:
+func balance() -> int:
+	return int(data.gold)*3+int(data.get("people",0))
+
+func set_balance(units: int) -> void:
+	@warning_ignore("integer_division")
+	data.gold=units/3
+	data.people=units%3
+	revision+=1
+
+func buy(id: String, shop: String="camp") -> bool:
 	gear_error=""
-	if not id in Gear.SHOP or not Gear.allowed(id,data["class"]): gear_error="This merchant item is not available to your class.";return false
+	if not id in Gear.stock(shop) or not Gear.allowed(id,data["class"]): gear_error="This merchant item is not available to your class.";return false
 	var gate: String=Gear.ITEMS[id].get("gate","")
 	if (gate in ["bread","both"] and not data.claims.has("bread")) or (gate=="both" and not data.claims.has("mill-enforcer-v1")): gear_error="Requires returning Anja's flour"+(" and defeating the Enforcer." if gate=="both" else ".");return false
-	var price: int=Gear.ITEMS[id].value*2
-	if data.gold<price: gear_error="Not enough coins.";return false
-	if not Gear.add(data.inventory,id,Gear.CAPACITY): gear_error="Backpack is full. No coins spent.";return false
-	data.gold-=price;revision+=1;return true
+	var price: int=Gear.price(id,true)
+	if price<=0 or balance()<price: gear_error="Not enough Marks.";return false
+	if not Gear.add(data.inventory,id,Gear.CAPACITY): gear_error="Backpack is full. No Marks spent.";return false
+	set_balance(balance()-price);return true
+
+func false_count() -> int:
+	var total:=0
+	for entry in data.inventory:
+		if entry.id==Gear.FALSE_MARK: total+=int(entry.count)
+	return total
+
+func discover_mark(source: String) -> String:
+	if not Gear.FINDS.has(source): return ""
+	var find: Dictionary=Gear.FINDS[source]
+	if data.claims.has(find.claim): return ""
+	if not Gear.add(data.inventory,Gear.FALSE_MARK,Gear.CAPACITY):
+		return "\n\nA suspicious coin remains here. Make room in your backpack and search again."
+	data.claims[find.claim]=true
+	revision+=1
+	return "\n\n"+find.text+"\n+1 Counterfeit People's Mark · Evidence only."
+
+func sell_samples(expected: int) -> bool:
+	# A single purchase of two specimens, independent of ordinary shop prices.
+	if expected!=revision or data.claims.has(Gear.COLLECTOR_CLAIM) or Gear.FALSE_MARK in data.locks: return false
+	if false_count()<2 or balance()>=300000002: return false
+	var next: Array=data.inventory.duplicate(true)
+	for i in 2:
+		var index:=next.find_custom(func(entry):return entry.id==Gear.FALSE_MARK)
+		if not Gear.remove(next,index): return false
+	data.inventory=next
+	data.claims[Gear.COLLECTOR_CLAIM]=true
+	set_balance(balance()+1)
+	return true
 
 func sell(index: int) -> bool:
 	gear_error=""
 	if index<0 or index>=data.inventory.size(): gear_error="Selected item is no longer carried.";return false
 	if data.inventory[index].id in data.get("locks",[]): gear_error="Locked item: unlock it before selling. Nothing changed.";return false
-	var price: int=Gear.ITEMS[data.inventory[index].id].value
-	Gear.remove(data.inventory,index);data.gold+=price;revision+=1;return true
+	var id: String=data.inventory[index].id
+	if id==Gear.FALSE_MARK: gear_error="Counterfeit marks are not accepted here.";return false
+	if id in ["charm","enforcer_seal"]: gear_error="Keepsakes cannot be sold.";return false
+	var price:=Gear.price(id,false)
+	if price<=0 or balance()+price>300000002: gear_error="Sale unavailable.";return false
+	if not Gear.remove(data.inventory,index): return false
+	set_balance(balance()+price);return true
 
 func collect(id: String) -> bool:
 	if not data.loot.has(id): return false

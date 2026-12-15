@@ -164,8 +164,9 @@ func interact(point: Dictionary) -> void:
 			body+="\nWhispers at the Cross: trace the missing pilgrim's signal at the woodland relay. Take the northern path beyond the Cross."
 			if point.id=="cross" and s.flags.get("rubbing",false)==true:
 				campaign.award("we03-whispers-v1",30,10);s.flags.complete=true;refresh_stats()
-				body="The rubbing names the lost pilgrims. Their names are remembered at the Cross. Whispers at the Cross complete: 30 XP and 10 coins, awarded once."
+				body="The rubbing names the lost pilgrims. Their names are remembered at the Cross. Whispers at the Cross complete: 30 XP and 10 Kingdom Marks, awarded once."
 		elif point.id=="we03-cache":
+			body+=campaign.discover_mark("wood")
 			campaign.add_loot("we03-cache-v1","tonic",WOOD,safe_loot_position(point.pos+Vector2(35,0)))
 		elif point.id=="we03-outpost" and campaign.data.claims.has(WARDEN):
 			s.flags.rubbing=true;refresh_shortcut();body="You copy the pilgrims' names. The southeast trail leads back to Old Mill Road. Return the rubbing to Pilgrim's Cross."
@@ -177,7 +178,7 @@ func enemy_defeated(e: Dictionary) -> void:
 	var p:=population()
 	if not e.id in p.dead: p.dead.append(e.id)
 	var reward: String="we03:wood:%d:%s"%[p.cycle,e.id]
-	if campaign.award(reward,6,3): campaign.add_loot(reward,"tonic",WOOD,safe_loot_position(e.actor.position));overlay.notify("+6 XP · +3 coins")
+	if campaign.award(reward,6,3): campaign.add_loot(reward,"tonic",WOOD,safe_loot_position(e.actor.position));overlay.notify("+6 XP · +3 Kingdom Marks")
 	if engaged_target==e.actor or target==e.actor: stop_auto_attack()
 	e.actor.collision_layer=0;e.actor.collision_mask=0;e.actor.begin_death();enemies.erase(e)
 	refresh_stats();persist()
@@ -185,6 +186,9 @@ func enemy_defeated(e: Dictionary) -> void:
 func persist() -> void:
 	if changing or restoring: return
 	if not tactical.active and is_instance_valid(hero) and is_instance_valid(area):
+		if area.has_meta("map"):
+			area.room.remember(world_state())
+			world_state().discoveries[area.area_id]=true
 		capture_population();world_state().location={"area":area.area_id,"pos":[hero.position.x,hero.position.y]}
 	super.persist()
 
@@ -198,16 +202,33 @@ func continue_campaign(id: String) -> void:
 	restoring=true
 	super.continue_campaign(id)
 	var location: Variant=world_state().get("location",{})
-	if not fallen and location is Dictionary and location.get("area","") in ["road",WOOD,"bannerfall"] and valid_position(location.get("pos")):
+	if not fallen and location is Dictionary and str(location.get("area","")).begins_with("room_"):
+		var key:String=str(location.area)
+		var plans:=preload("res://scripts/rooms.gd").catalog()
+		if plans.has(key):
+			enter_area(key,hero.health)
+			if valid_position(location.get("pos")):
+				var local:=Vector2(location.pos[0],location.pos[1])
+				if area.clear(local,12) and not area.route(local,area.spawn).is_empty(): hero.position=local
+			hero.face(Vector2.UP)
+		else:
+			if area.area_id!="bannerfall": enter_area("bannerfall",hero.health)
+			var base_key:String=key.get_slice(".",0)
+			hero.position=preload("res://scripts/rooms.gd").outdoor(plans[base_key]) if plans.has(base_key) else area.spawn
+		camera.position=hero.position
+		area.reset_physics_interpolation()
+		camera.force_update_scroll()
+	elif not fallen and location is Dictionary and location.get("area","") in ["road",WOOD,"bannerfall","vigil"] and valid_position(location.get("pos")):
 		if area.area_id!=location.area: enter_area(location.area,hero.health)
 		var p:=Vector2(location.pos[0],location.pos[1])
+		if not Rect2(Vector2.ZERO,area.bounds).has_point(p): p=area.spawn
 		if location.area=="bannerfall": p=preload("res://scripts/city.gd").recover(area,p)
 		if area.has_method("ensure_position"): area.ensure_position(p)
-		if not area.clear(p,16):
+		if not area.clear(p,12):
 			# Old saves may occupy the edge of a newly registered shelter.
 			var nearby:=Transitions.placements(area,p,Vector2.DOWN,1)
 			if not nearby.is_empty(): p=nearby[0]
-		if area.clear(p,16): hero.position=p;hero.reset_physics_interpolation();camera.position=p;camera.reset_physics_interpolation()
+		if area.clear(p,12): hero.position=p;hero.reset_physics_interpolation();camera.position=p;camera.reset_physics_interpolation()
 	restoring=false;persist()
 
 func objective() -> String:

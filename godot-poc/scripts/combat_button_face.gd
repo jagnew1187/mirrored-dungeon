@@ -30,7 +30,7 @@ func description() -> String:
 	if slot<0: return {"knight":"Sword strike — melee attack","mage":"Arcane bolt — ranged projectile","rogue":"Throw dagger — ranged projectile"}[game.selected]+"\nAttack interval: %.2fs"%game.stats.cooldown
 	var data: Dictionary=game.abilities.DATA[game.selected][slot]
 	var effect: String={"shield":"Reduce incoming damage while guarding.","cleave":"Sweep enemies in a forward arc.","burst":"Release a nearby arcane burst that staggers enemies.","focus":"Fire a focused arcane projectile.","evade":"Dash in the direction you face.","twin":"Throw two daggers in quick succession."}[symbol()]
-	return "%s\n%s\nCooldown: %.1fs"%[data.name,effect,data.cooldown]
+	return "%s\n%s\nCooldown: %.1fs"%[data.name,effect,data.cooldown]+(" · %d MP"%data.mana if data.has("mana") else "")
 
 func refresh() -> void:
 	if not is_instance_valid(game.hero): return
