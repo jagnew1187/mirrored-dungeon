@@ -19,6 +19,7 @@ func separation(e: Dictionary) -> Vector2:
 
 func update(delta: float) -> void:
 	for e in game.enemies:
+		if e.get("wild",false):continue
 		var a: CharacterBody2D=e.actor
 		var distance:=a.position.distance_to(game.hero.position)
 		a.visible=distance<850;a.set_process(a.visible)
@@ -105,6 +106,7 @@ func nameplates() -> Array[Dictionary]:
 	for e in game.enemies:
 		if e.actor.visible: obstacles.append(Rect2(transform*e.actor.position+Vector2(-48,-100),Vector2(96,106)))
 	for e in game.enemies:
+		if e.get("wild",false):continue
 		var screen: Vector2=transform*e.actor.position
 		if not e.actor.visible or not Rect2(Vector2.ZERO,viewport_size).has_point(screen): continue
 		var found:=false

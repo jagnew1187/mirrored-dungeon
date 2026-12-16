@@ -90,7 +90,7 @@ func _process(delta: float) -> void:
 			var behind: Vector2=enemy.actor.global_position-global_position
 			if enemy.actor.visible and behind.y<0 and behind.y>-origin.y+25 and absf(behind.x)<visual_size.x*.43: obscures=true;break
 	var previous:=fade
-	fade=move_toward(fade,.32 if obscures else 1.0,delta*4)
+	fade=move_toward(fade,(.09 if kind=="tree" else .32) if obscures else 1.0,delta*4)
 	if not is_equal_approx(previous,fade): queue_redraw()
 	if kind=="fire" and not game.menu_open: time+=delta;queue_redraw()
 
@@ -108,7 +108,7 @@ func _draw() -> void:
 			draw_polygon([top+inset,top+w-inset,top+w+down,top+down],
 				[Color(.88,.91,.96,fade),Color(.88,.91,.96,fade),Color(1,1,1,fade),Color(1,1,1,fade)],
 				[Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN],art)
-		elif kind in ["house","checkpoint","tree"] and fade<1.0:
+		elif kind in ["house","checkpoint"] and fade<1.0:
 			var base_height:=80.0 if kind!="tree" else 38.0
 			var split:=visual_size.y-base_height
 			draw_texture_rect_region(art,Rect2(-origin,Vector2(visual_size.x,split)),Rect2(0,0,visual_size.x,split),Color(1,1,1,fade))

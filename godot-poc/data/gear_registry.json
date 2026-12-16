@@ -2184,5 +2184,341 @@
     "icon": 74,
     "set": "",
     "trade_good": false
+  },
+  "wolf_pelt": {
+    "name": "Wolf Pelt",
+    "description": "Dense grey winter coat.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Uncommon",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "wolf",
+    "sell_marks": 9
+  },
+  "wolf_fang": {
+    "name": "Wolf Fang",
+    "description": "Curved ivory with a dark root.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Uncommon",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "wolf",
+    "sell_marks": 6
+  },
+  "bear_hide": {
+    "name": "Bear Hide",
+    "description": "Heavy hide with a thick undercoat.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Uncommon",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "bear",
+    "sell_marks": 16
+  },
+  "bear_claw": {
+    "name": "Bear Claw",
+    "description": "A long, ridged black claw.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Uncommon",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "bear",
+    "sell_marks": 10
+  },
+  "rough_dog_hide": {
+    "name": "Rough Dog Hide",
+    "description": "Short brindled hair on tough leather.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Common",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "dog",
+    "sell_marks": 5
+  },
+  "rat_tail": {
+    "name": "Rat Tail",
+    "description": "A wiry, ringed tail.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Common",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "rat",
+    "sell_marks": 2
+  },
+  "deer_hide": {
+    "name": "Deer Hide",
+    "description": "A cured hide left by a hunter.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Uncommon",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "abandoned camp",
+    "sell_marks": 7
+  },
+  "antler": {
+    "name": "Antler",
+    "description": "A naturally shed tine.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Uncommon",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "clearing",
+    "sell_marks": 6
+  },
+  "small_animal_fur": {
+    "name": "Small Animal Fur",
+    "description": "Soft fur caught on brambles.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Common",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "trail",
+    "sell_marks": 3
+  },
+  "common_feather": {
+    "name": "Common Feather",
+    "description": "A blue-tipped flight feather.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Common",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "nest",
+    "sell_marks": 1
+  },
+  "raven_feather": {
+    "name": "Raven Feather",
+    "description": "An iridescent black quill.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Common",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "ruins",
+    "sell_marks": 3
+  },
+  "grouse_feather": {
+    "name": "Grouse Feather",
+    "description": "Barred woodland plumage.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Common",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "trail",
+    "sell_marks": 2
+  },
+  "pheasant_feather": {
+    "name": "Pheasant Feather",
+    "description": "Long striped tail feather.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Common",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "field",
+    "sell_marks": 3
+  },
+  "down": {
+    "name": "Down",
+    "description": "A little tuft of warm down.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Common",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "nest",
+    "sell_marks": 2
+  },
+  "bird_egg": {
+    "name": "Bird Egg",
+    "description": "An intact speckled egg.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Common",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "nest",
+    "sell_marks": 2
+  },
+  "dog_fang": {
+    "name": "Dog Fang",
+    "description": "A chipped canine.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Common",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "dog",
+    "sell_marks": 3
   }
 }

@@ -99,6 +99,7 @@ func begin_chunk(cell: Vector2i) -> void:
 		if not sites.clear_for_detail(position_on_map): continue
 		if points.any(func(pt):return (pt.kind=="exit" or pt.id=="we03-return") and pt.pos.distance_to(position_on_map)<185): continue
 		records.append({"id":record.id,"kind":record.kind,"pos":Gen.v(record.pos),"size":Gen.v(record.size),"solid":record.solid,"label":record.get("name",""),"color":Color("52655d")})
+	records.append_array(preload("res://scripts/habitats.gd").thicket(layout,cell,sites,records))
 	for record in authored:
 		if Vector2i(record.pos)/Gen.CHUNK==cell: records.append(record)
 	var root:=Node2D.new();root.y_sort_enabled=true;actors.add_child(root)

@@ -1,9 +1,12 @@
 extends "res://scripts/seeded_game.gd"
+var fauna=preload("res://scripts/fauna.gd").new()
 var civilians=preload("res://scripts/life01_population.gd").new()
 func _ready() -> void:
-	civilians.game=self;super._ready()
+	fauna.game=self; civilians.game=self;super._ready()
 func enter_area(id: String,restored_health: float=-1.0,entrance: String="",lateral: float=0.0) -> void:
+	fauna.detach()
 	civilians.detach();super.enter_area(id,restored_health,entrance,lateral);civilians.attach(area)
+	fauna.attach()
 func select_class(kind: String) -> void:
 	civilians.detach();super.select_class(kind)
 func continue_campaign(id: String) -> void:
@@ -11,13 +14,49 @@ func continue_campaign(id: String) -> void:
 	if not is_instance_valid(civilians.area): civilians.attach(area)
 func persist() -> void:
 	civilians.capture();super.persist()
+func pick_enemy(screen: Vector2,padding: float=0) -> Node2D:
+	var normal:=super.pick_enemy(screen,padding)
+	if normal!=null:return normal
+	for e in fauna.alive.values():
+		if not e.defensive or e.hostile:continue
+		var at: Vector2=get_viewport().get_canvas_transform()*(e.actor.position-Vector2(0,e.actor.profile.size))
+		if screen.distance_to(at)<e.actor.radius*camera.zoom.x+padding+9:return e.actor
+	return null
+func request_attack() -> void:
+	if not menu_open and not fallen and not tactical.active and is_instance_valid(target):
+		for e in fauna.alive.values():
+			if e.actor==target and e.defensive and not enemies.has(e):
+				enemies.append(e)
+				break
+	super.request_attack()
 func valid_combat_target(actor) -> bool:
 	# Reject unrelated actors before the inherited combat contract reads health.
+	if is_instance_valid(actor) and actor==target and fauna.alive.values().any(func(e):return e.defensive and e.actor==actor):return super.valid_combat_target(actor)
 	if not is_instance_valid(actor) or not enemies.any(func(e):return e.actor==actor): return false
 	return super.valid_combat_target(actor)
 func _physics_process(delta: float) -> void:
-	super._physics_process(delta);civilians.tick(delta)
+	super._physics_process(delta);fauna.tick(delta);civilians.tick(delta)
+
+func damage_enemy(e: Dictionary, amount: float, source:=Vector2.INF) -> void:
+	if e.get("wild",false):
+		if e.defensive and not e.hostile:
+			if target!=e.actor or engaged_target!=e.actor or amount<=0:return
+			e.hostile=true;e.defend=2.7;e.state="alert";e.left=.29;e.retreat=0
+		e.aware=true
+	super.damage_enemy(e,amount,source)
+
+func enemy_defeated(e: Dictionary) -> void:
+	if e.get("wild",false):fauna.defeat(e)
+	else:super.enemy_defeated(e)
+
 func interact(p: Dictionary) -> void:
+	if p.id=="fauna-nest":
+		var note: String=fauna.gather(["bird_egg","down","common_feather"])
+		persist();overlay.dialogue(p,"An old nest has fallen into the grass."+note);return
+	if p.id=="we03-shrine" or p.id=="cross" or p.id=="we03-cache":
+		p=p.duplicate()
+		var sources: Dictionary={"we03-shrine":["antler","grouse_feather"],"cross":["pheasant_feather","small_animal_fur"],"we03-cache":["deer_hide","raven_feather"]}
+		p.text+=fauna.gather(sources[p.id])
 	if p.kind in ["enter","leave","up","down"]:
 		use_door(p)
 		return

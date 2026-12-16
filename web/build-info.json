@@ -1,15 +1,15 @@
 {
   "game": "Mirrored Dungeon",
-  "release": "ECON-01A Counterfeit Marks",
-  "pass": "ECON-01A",
+  "release": "FAUNA-03 Living World",
+  "pass": "FAUNA-03",
   "godot": "4.7.2",
-  "sourceSha256": "e7cee5ca366878c51d4e7f2d8171356a7a59125aa9ed8f26f0e1548896f8a825",
-  "mainPack": "econ01a-4ef85c87519f.pck",
-  "packSha256": "4ef85c87519fbf5b193f7b1c46fe9475474370dbfc37bdf2b72241ce1d5308a3",
+  "sourceSha256": "c24741d97801320e7e5b9d89c4c7527b0b82ab9a082bf7940fe29022635cfc18",
+  "mainPack": "fauna03-daeaf0fce81f.pck",
+  "packSha256": "daeaf0fce81f8a0c733996c302ebc850ead5babd47c9679c27dc89154f93192f",
   "features": [
-    "Bannerfall interiors and real-time combat",
-    "Merchants and quick-use potions",
-    "Counterfeit marks and Sol's collector offer",
-    "Separate ECON-01A saves"
+    "Revised wildlife artwork and animation",
+    "Woodland predators, defensive animals and Bannerfall cats",
+    "Real-time combat, merchants and counterfeit marks",
+    "Separate FAUNA-03 saves"
   ]
 }

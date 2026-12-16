@@ -29,6 +29,12 @@ func _ready() -> void:
 		if not wayposts.any(func(post):return post.gate.pos.distance_to(job.pos)<235): continue
 		jobs.erase(job)
 		if job.solid: solids.erase(Rect2(job.pos-Vector2(job.size.x/2,job.size.y),job.size))
+	if area_id=="we03_wood" and not has_method("stream_step"):
+		for i in jobs.size():
+			if jobs[i].kind!="tree" or i%3:continue
+			var side: Vector2=jobs[i].pos+Vector2(-51 if i%2 else 51,30)
+			if not Rect2(Vector2(45,45),bounds-Vector2(90,90)).has_point(side):continue
+			if road_distance(side)>140 and clear(side,16) and not points.any(func(pt):return pt.pos.distance_to(side)<185):decoration("tree",side)
 	jobs.append_array(ArtPlacements.records(area_id,bounds))
 	build_ground()
 	grid.region=Rect2i(0,0,int(bounds.x/24),int(bounds.y/24));grid.cell_size=Vector2(24,24);grid.offset=Vector2(12,12)

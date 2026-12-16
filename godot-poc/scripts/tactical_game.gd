@@ -1,5 +1,5 @@
 extends "res://scripts/main.gd"
-# ECON-01A. Only archived test fixtures opt in, before spawning a campaign.
+# FAUNA-03. Only archived test fixtures opt in, before spawning a campaign.
 # This switch is never read from save data or URL parameters.
 var tactical_enabled := false
 var floor_variant:=0
@@ -9,9 +9,9 @@ var tactical=preload("res://scripts/tactical_encounter.gd").new()
 var tc_data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/tactical_encounters.json"))
 func _ready() -> void:
  awareness.game=self;tactical.game=self;abilities=preload("res://scripts/tactical_abilities.gd").new()
- DirAccess.make_dir_recursive_absolute("user://econ01a-local")
- campaign.directory="user://econ01a-local/campaigns"
- super._ready();add_child(tactical);get_window().title="Mirrored Dungeon — ECON-01A Living World"
+ DirAccess.make_dir_recursive_absolute("user://fauna03-local")
+ campaign.directory="user://fauna03-local/campaigns"
+ super._ready();add_child(tactical);get_window().title="Mirrored Dungeon — FAUNA-03 Living World"
 func enter_area(id: String, restored_health: float=-1.0, entrance: String="", lateral: float=0.0) -> void:
  awareness.reset()
  if tactical.active: tactical.withdraw(false)

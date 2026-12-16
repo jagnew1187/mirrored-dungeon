@@ -731,8 +731,9 @@ func pick_enemy(screen: Vector2, padding: float=0) -> Node2D:
 	for enemy in enemies:
 		if not is_instance_valid(enemy.actor) or enemy.actor.health<=0: continue
 		# Visible body, not transparent atlas bounds or foot collision. Selection only.
-		var center: Vector2=transform*(enemy.actor.position+Vector2(0,-57))
+		var center: Vector2=transform*(enemy.actor.position+Vector2(0,-enemy.actor.profile.size if enemy.get("wild",false) else -57))
 		var radius:=Vector2(24,48)*camera.zoom+Vector2.ONE*(12 if presentation.touch_mode else 0)+Vector2.ONE*padding
+		if enemy.get("wild",false):radius=Vector2(enemy.actor.radius+12,enemy.actor.profile.size+8)*camera.zoom+Vector2.ONE*(padding+(10 if presentation.touch_mode else 0))
 		var distance: float=((screen-center)/radius).length_squared()
 		if distance<=1 and (distance<score or (is_equal_approx(distance,score) and str(enemy.id)<best_id)):
 			best=enemy.actor;score=distance;best_id=str(enemy.id)

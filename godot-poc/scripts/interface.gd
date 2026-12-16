@@ -439,12 +439,12 @@ func page(id: String) -> void:
 			text("A G N E W   F O R G E",Palette.META,Palette.MUTED)
 			text("Mirrored Dungeon",Palette.TITLE,Palette.PAPER)
 			text("T H E   L A S T   V I G I L",Palette.LABEL,Palette.GOLD)
-			text("ECON-01A   \u00b7   Separate saves",Palette.TOOLTIP,Palette.MUTED)
+			text("FAUNA-03   \u00b7   Separate saves",Palette.TOOLTIP,Palette.MUTED)
 			var has_save: bool=sorted_slots().any(func(e):return not e.record.is_empty())
 			option("Continue",continue_latest,not has_save);option("New Campaign",func():page("characters"));option("Load Campaign",func():slot_page=0;page("slots"));option("Settings",func():page("settings"))
 			footer_button("Quit",func():page("quit"))
 			if game.has_method("city_visit") and not game.started: option("Explore Bannerfall",game.city_visit)
-			if game.has_method("prototype_visit") and not game.started: option("ECON-01A · Living World Walk",game.prototype_visit)
+			if game.has_method("prototype_visit") and not game.started: option("FAUNA-03 · Living World Walk",game.prototype_visit)
 		"pause":
 			title_header("THE LAST VIGIL","World paused · your road can wait.")
 			option("Resume",close);row_buttons(["Character","Inventory","Journal"],[func():character("Equipment"),func():inventory("inventory"),func():page("journal")])
@@ -835,7 +835,7 @@ func _process(delta: float) -> void:
 		update_label(objective_label,game.objective());update_label(status,("%s · %s\n%d / %d" if game.presentation.profile=="Phone" else "%s · %s\n%d / %d health")%[game.campaign.data.name,game.selected.capitalize(),ceili(game.hero.health),game.hero.max_health])
 		if game.selected=="mage": status.text+=" · %d MP"%floori(game.campaign.data.get("mana",100))
 		health.max_value=game.hero.max_health;health.value=game.hero.health
-		update_label(target_label,(str(game.target.get_meta("tactical_name",game.enemy_ai.DATA[game.target.role].name))+"\n%d / %d"%[ceili(game.target.health),game.target.max_health]) if is_instance_valid(game.target) else "")
+		update_label(target_label,(str(game.target.get_meta("tactical_name",game.enemy_ai.DATA.get(game.target.role,game.enemy_ai.DATA.militia).name))+"\n%d / %d"%[ceili(game.target.health),game.target.max_health]) if is_instance_valid(game.target) else "")
 		var nearby: Dictionary=game.nearby_interaction()
 		if not is_instance_valid(game.target) and nearby.get("kind","")=="exit": update_label(target_label,str(nearby.name)+"\n"+game.presentation.action_prompt("Travel","E"))
 		toast_time=maxf(0,toast_time-delta)
