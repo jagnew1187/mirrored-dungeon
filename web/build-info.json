@@ -1,13 +1,13 @@
 {
   "game": "Mirrored Dungeon",
-  "release": "WORLD-04 Border Roads",
-  "pass": "WORLD-04",
+  "release": "WORLD-04J Road Junctions",
+  "pass": "WORLD-04J",
   "godot": "4.7.2",
-  "sourceSha256": "5c1b155f1a1790cb1466938c7c307ee370ad60b1d1448ef564428e0662414ade",
-  "mainPack": "world04-9fb9fb9c18e1.pck",
-  "packSha256": "9fb9fb9c18e1a6964111f5cb5f49177c4ec342c929740f9b414a6e41f59a7a78",
+  "sourceSha256": "2610b1b324be4812cf8a9471e6db4e49e2f92bfe1e1609d1704af1a9002756a7",
+  "mainPack": "world04j-4caf07452f40.pck",
+  "packSha256": "4caf07452f400de3c0c48f57280db48b2e7508266a4bc264b600fccb27ae1ba7",
   "features": [
-    "Reconstructed roads, shallow ford and Bannerfall bridge",
+    "Curved junctions, graded paths and continuous wagon wear",
     "Layered foliage transparency",
     "Separate main release saves"
   ]

@@ -13,6 +13,14 @@ static func enabled()->bool:
  return mode==1
 
 var legacy:Array=[]
+var original:Array=[]
+var revised:=false
+func stand_distance(pos:Vector2)->float:
+ var best:=INF
+ for line in original:
+  for i in range(1,line.size()):best=minf(best,pos.distance_squared_to(Geometry2D.get_closest_point_to_segment(pos,line[i-1],line[i])))
+ return sqrt(best)
+
 var grades:Array=[]
 var wood:=false
 var drains:=PackedFloat32Array()
@@ -230,7 +238,7 @@ func cross_section(a,cell:Vector2i,c:Dictionary):
  c.bodies.append(body)
 
 func bind_ground(mat:ShaderMaterial,cell:Vector2i):
- mat.shader=preload("res://scripts/borderlands.gdshader")
+ mat.shader=preload("res://scripts/junctions.gdshader") if revised else preload("res://scripts/borderlands.gdshader")
  mat.set_shader_parameter("field",preload("res://assets/terrain03c/field.png"))
  mat.set_shader_parameter("woodland",wood)
  # Pack integer channel positions losslessly for WebGL2, with shared endpoints.
@@ -285,8 +293,8 @@ func stand(a,cell:Vector2i,records:Array,plants:Array,parent):
    if not Rect2(base+Vector2(16,18),Vector2(Gen.CHUNK)-Vector2(32,36)).has_point(pos):continue
    if pos.distance_to(Vector2(2170,772) if wood else Vector2(700,1530))<395.:continue
    if not a.land_clear(pos,28) or not a.sites.clear_for_detail(pos):continue
-   if stream_gap(pos)<44. or (not wood and (pos.x>8250 or a.road_distance(pos)<182)):continue
-   if a.road_distance(pos)<88. or (not wood and pos.x<1100):continue
+   if stream_gap(pos)<44. or (not wood and (pos.x>8250 or stand_distance(pos)<182)):continue
+   if stand_distance(pos)<88. or (not wood and pos.x<1100):continue
    if taken.any(func(t):return t.distance_squared_to(pos)<68*68):continue
    if plants.any(func(t):return t.distance_squared_to(pos)<96*96):continue
    if a.points.any(func(pt):return not pt.get("life01",false) and pt.pos.distance_to(pos)<(242 if pt.kind=="exit" else 148)):continue

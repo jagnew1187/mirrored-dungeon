@@ -61,6 +61,9 @@ func _ready() -> void:
 		geo=preload("res://scripts/borderlands.gd").new()
 		routes=geo.plan(self)
 		geo.drainage(self)
+		geo.original=routes
+		geo.revised=preload("res://scripts/junctions.gd").enabled()
+		if geo.revised:routes=preload("res://scripts/junctions.gd").new().rebuild(self)
 	grid.region=Rect2i(0,0,int(bounds.x/24),int(bounds.y/24));grid.cell_size=Vector2(24,24);grid.offset=Vector2(12,12)
 	grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES;grid.update();grid.fill_solid_region(grid.region,true)
 	visible=false;process_mode=Node.PROCESS_MODE_DISABLED
@@ -152,11 +155,19 @@ func make_ground(cell: Vector2i,root: Node2D) -> void:
 				widths.append(preload("res://scripts/road_network.gd").width(self,index,i))
 	if has_meta("future_connection") and cell==Vector2i(2,1):
 		segments.append(Vector4(3300,1760,3300,1854));widths.append(1.55)
-	assert(segments.size()<=64,"Chunk road shader capacity exceeded")
-	widths.resize(64)
-	mat.set_shader_parameter("widths",widths)
+	var capacity:=112 if geo!=null and geo.revised else 64
+	assert(segments.size()<=capacity,"Chunk road shader capacity exceeded")
+	widths.resize(capacity)
+	if capacity==112:
+		# Pack four grades per uniform vector for WebGL on mobile devices.
+		var packed:=PackedVector4Array()
+		for j in range(0,capacity,4):
+			packed.append(Vector4(widths[j],widths[j+1],widths[j+2],widths[j+3]))
+		mat.set_shader_parameter("grades",packed)
+	else:
+		mat.set_shader_parameter("widths",widths)
 	mat.set_shader_parameter("count",segments.size())
-	while segments.size()<64: segments.append(Vector4.ZERO)
+	while segments.size()<capacity: segments.append(Vector4.ZERO)
 	mat.set_shader_parameter("segments",segments);ground.material=mat;root.add_child(ground)
 	ground_material=mat # Existing diagnostic controls retain their contract.
 

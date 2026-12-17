@@ -1,6 +1,6 @@
 {
-  "release": "WORLD-04",
-  "sourceSha256": "5c1b155f1a1790cb1466938c7c307ee370ad60b1d1448ef564428e0662414ade",
+  "release": "WORLD-04J",
+  "sourceSha256": "2610b1b324be4812cf8a9471e6db4e49e2f92bfe1e1609d1704af1a9002756a7",
   "source": {
     ".gitignore": "209ab24725b5e6d55efc7143b999caa36e25c65501dd0231f737704f6342b700",
     "assets/af02/details.png": "4bea83d5c922a2990d4e18a14c28152b99821bdc68906338bbd7fe06ab3b51d8",
@@ -1009,8 +1009,8 @@
     "data/tactical_encounters.json": "ddcc1be2a944d8eb3cc2ba087b6c21bb3934af929c41e8579931c1d1d2f651e9",
     "data/world_rules.json": "335dd6a3e2af921d6db0322480e6591a75f232bbd8f16dae007cb921de4bdcd5",
     "export_presets.cfg": "588be97fb47437442ae818aa1e147eb1ae92adba1abd9018b4cbdb9f68e1928a",
-    "project.godot": "b6dba645028fb712beb0ce5df729aad5e6bc094dd449fb28525e9139d38a3bd9",
-    "README.md": "a21c8d5fff51e3fd20b2958b29f98c4c83e2b42ad7a303a5caf25822c5817bd5",
+    "project.godot": "2015d1cc5be1afd5957139b78083e44a343a2b71f7ea23b6cfcb72b70389eaa6",
+    "README.md": "ea7971e3bfac05746c1d9a7c9ea070e8add7870fb3a125356a0a4027ed23cf79",
     "scenes/bannerfall.tscn": "a167e30170e10132609872546c7664fd744044676b7295ad619297c43cf96a98",
     "scenes/legacy_test.tscn": "878f02a12000290d30ad271601a6fca2a5eee283e46b300be98387ca146a865e",
     "scenes/main.tscn": "18f6d9371638eba4deeb119eb2e78f918859e77d3d622ed6a0af2e2eb73e08ce",
@@ -1032,7 +1032,7 @@
     "scripts/art_review.gd.uid": "b36ada80fe747d896cc70e79804b4e949019e1e21ab756d22b37b57bb9303e6d",
     "scripts/atmosphere.gdshader": "92a494f4a71d27d3c557be541ea0e77f66834d35dd5e7d92e09e6ef1ddc7710c",
     "scripts/atmosphere.gdshader.uid": "d39712880129df37665885b2f7bc7225bc4af35f6fa2b3ef03f3908de297313a",
-    "scripts/borderlands.gd": "d992a48842ff56e98a275d4a0e9ba6c2204f0a4c56bcb41ea8968c935008c7b6",
+    "scripts/borderlands.gd": "377e2e0f1e05e9179d80d9b5ca80809ef232a61dbb20714346d7df1de75218c2",
     "scripts/borderlands.gd.uid": "5bfc65750f3cb06e94d78b0e697d12c4e8a47deb14569b0e6abba162fc175563",
     "scripts/borderlands.gdshader": "2f1d01afb95e090ad5286de0b16317c19e03fc6f50c23902a9523fbc7f3236e7",
     "scripts/borderlands.gdshader.uid": "ec8bb201d044a94d9722c417b7d42cae5db876d44a1d6b51b01abcc5ea2634bd",
@@ -1078,7 +1078,7 @@
     "scripts/habitats.gd.uid": "3fc31035d17a85faa20377a3da112fa0cb22de18475bd81d640a41b66efd86a6",
     "scripts/herbalism.gd": "17a84e1c7d2a2bbb5c718079f1d4a2bf42185fcb62edd54c92173f9699e45894",
     "scripts/herbalism.gd.uid": "b19a9d29c581cc3abb5de49caadf7d1f8e3213e76be554902c0f7c4bbccf90f3",
-    "scripts/interface.gd": "e2a56e5425ad360ea273b536085194f27c9c1b3e4a4601f1dd4c18ce3307718c",
+    "scripts/interface.gd": "a78fa1f8da27465d16d4e3d90016809f0304f0ac26e575bd74e4b3a35aed4802",
     "scripts/interface.gd.uid": "ef0dbf1e453a48346159979bb05ed1b8b3c216fdd6ce1420576b1eeff4c150f4",
     "scripts/inventory_gesture.gd": "41edf09082ff07f8266ecf8053d672e27b1f3c667d19c1a01b9220ba1519731a",
     "scripts/inventory_gesture.gd.uid": "6ddc1b7dc148c03f2cc7c504655ce48ad333d4874caa72abd4df735abd617c2f",
@@ -1122,7 +1122,7 @@
     "scripts/road_works.gd.uid": "c594ccc71cbe5eada7039a60401250fca220a530d865eb67f9902b0b08e9b2f5",
     "scripts/rooms.gd": "768c7935ab8940db706439693be4d297a00bba3474cf0e473ca5d615a5cdf9a1",
     "scripts/rooms.gd.uid": "6a33129d588330210c8b8249c7cdac6d2f075aecbbb1ae8d9564ea9c8abd0a09",
-    "scripts/seeded_area.gd": "516b1f5d129a8043630715d81bf307abf7e15485899639dc08dd6b6bde34be24",
+    "scripts/seeded_area.gd": "b1ce6218743b2587cb8775a2bec386b64df278b9d83bd3a3e81c4d72b8c4f82a",
     "scripts/seeded_area.gd.uid": "55fcea40b0b056bcdfd2067b5da2314b42e8c154f6db186f225df9b7e3b0293a",
     "scripts/seeded_game.gd": "5faab095fb6647eb8278926d89b83eb5ca0f4eceb847c13a3fed8462bf50a2ed",
     "scripts/seeded_game.gd.uid": "1b53c15ddfc92193021e12094a06e87adc50faa99957c35debe437c8d97a6a23",
@@ -1142,7 +1142,7 @@
     "scripts/tactical_awareness.gd.uid": "80d95e29e72bb2d4b62abe4e25fcdd695faaf87cb9c810aa45b2debb543b1243",
     "scripts/tactical_encounter.gd": "48125f94e54fe705ec988047e49cc757aaaeaf1b3a2bb9119ba4ef2a49c46599",
     "scripts/tactical_encounter.gd.uid": "5bd4d8c1771e0963ba49e038436795ff074ae9ee9c40eb813baa03c4c14ff5c1",
-    "scripts/tactical_game.gd": "714c87715544784a2f6ddd8b9bf0f74646fe2e1f8385c4653c16621534cf040e",
+    "scripts/tactical_game.gd": "cd2837ba511726b5a5cc4645afd267cc3272d34582e9ff570cf0ae43a2f57272",
     "scripts/tactical_game.gd.uid": "83b57ea0c31a8fe9fb70054acd0d0accec9a053971a3f7a58f331b433ba8aabe",
     "scripts/tactical_hud.gd": "0a32bcb6ba80f95e72502813d53ca712d9d4173dfe802631b52e6e781bdeecdd",
     "scripts/tactical_hud.gd.uid": "8a4d5e9d443a19a08a5d26ca918b05c5ab22db6ae9ef0ee4a58a458715e42226",
@@ -1162,7 +1162,7 @@
     "scripts/ui_frame.gd.uid": "51dc90dd436c02e2b6c55e5d7bd9790bc21aef9876f12498836c7e7eb3e9cd31",
     "scripts/ui_journal.gd": "5ae82f90d897dc217e96cb918dc58ec3452862a66a396371076f693bf98b1831",
     "scripts/ui_journal.gd.uid": "a12a2df1e043e11ec779ae62dc1a2312ca3e19d3702aa24d17f18b6ec1aa8a17",
-    "scripts/ui_preferences.gd": "eb28c76a6d0500356a13a877ba5c2d0853443d2c5a8c803b925067a3fc60b22b",
+    "scripts/ui_preferences.gd": "6fcd8bd41e2cc039756a0f84baa3e8f72f2cc6312604bccf2f032c5620c3dbdc",
     "scripts/ui_preferences.gd.uid": "3352f565730cc57523a28a95c0facc27c342911243e72c7f02bfe1aaecc44e43",
     "scripts/ui_theme.gd": "f92d72d90276f26c6e4ac26dbd6ab18c1313ce700a97930cbaa7bcfcf5bbdef8",
     "scripts/ui_theme.gd.uid": "88819dadc7a25a4c54f7d22a44c4b2b3cd0f92a5f4c8fc4ac17422dce7747fc7",
@@ -1183,7 +1183,11 @@
     "scripts/world_seed.gd": "2f64676764a41942abb6cd56a67bfb7e1971c0be09bff0accf4fbfac0e2fccc7",
     "scripts/world_seed.gd.uid": "44e9182fa6616736c75cf9a6f9b758997a8582015a608b31f83e8e8f801e4ddf",
     "scripts/world_sites.gd": "694233272577077cce0d4a6a6c4179087fd16202c334e5b602840ba9eb13add9",
-    "scripts/world_sites.gd.uid": "4781e163657c469e36699e6cd1c4c57ad2ebbfd445d4b57f97d25368c3cbc0ff"
+    "scripts/world_sites.gd.uid": "4781e163657c469e36699e6cd1c4c57ad2ebbfd445d4b57f97d25368c3cbc0ff",
+    "scripts/junctions.gd": "929e032291fc63b2fa17273362531f20831ea7ff38082eb74fdf722f57fd87b3",
+    "scripts/junctions.gd.uid": "882a55fed18d120cef57f158e1e97b09a21a34c6abe7544ccfdf4e2335d0310e",
+    "scripts/junctions.gdshader": "e501d1fe308a492aecf59a01b89e59be2b3e335fdf5eb0e2a3c6bf992f4993c3",
+    "scripts/junctions.gdshader.uid": "c143474e8d75569fb9d4da5952ed11ab25f46349414dfb728691fc191801ee7d"
   },
   "files": {
     ".nojekyll": {
@@ -1191,8 +1195,8 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "build-info.json": {
-      "bytes": 493,
-      "sha256": "378dd294e2fd74342b37ea7cf82147718e0f78c4808a78f83dcb841a77a6b0b1"
+      "bytes": 485,
+      "sha256": "7a8d36c83f84eb36301c35bd068da9a261edcfcc58042091dbc2a5c8c4e2a214"
     },
     "index.apple-touch-icon.png": {
       "bytes": 11944,
@@ -1207,8 +1211,8 @@
       "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
     },
     "index.html": {
-      "bytes": 5858,
-      "sha256": "30ba9f07de1a3ea638c897f4f6935c68767369f4dc7c5e5ac5812a038a107251"
+      "bytes": 5642,
+      "sha256": "98a6d7788da931524f8fffb441642966660ac04dcf4050d5e63f3958e1d860e5"
     },
     "index.icon.png": {
       "bytes": 5700,
@@ -1226,9 +1230,9 @@
       "bytes": 39514754,
       "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
     },
-    "world04-9fb9fb9c18e1.pck": {
-      "bytes": 12547672,
-      "sha256": "9fb9fb9c18e1a6964111f5cb5f49177c4ec342c929740f9b414a6e41f59a7a78"
+    "world04j-4caf07452f40.pck": {
+      "bytes": 12561152,
+      "sha256": "4caf07452f400de3c0c48f57280db48b2e7508266a4bc264b600fccb27ae1ba7"
     }
   }
 }
