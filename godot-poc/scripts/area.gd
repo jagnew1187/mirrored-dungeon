@@ -59,10 +59,13 @@ func decoration(kind: String, p: Vector2) -> void:
 func build_woodland_detail() -> void:
 	# Decorative edges never alter the established road solids or spawn geometry.
 	if area_id=="vigil":
-		for p in [Vector2(65,235),Vector2(130,175),Vector2(390,190),Vector2(570,175),Vector2(750,175),Vector2(1020,205),Vector2(1120,350),Vector2(40,510),Vector2(80,680),Vector2(1090,710)]:
+		for p in [Vector2(65,235),Vector2(130,175),Vector2(570,175),Vector2(1020,205),Vector2(40,510),Vector2(80,680)]:
 			prop("tree",p,Vector2(24,22))
-		for p in [Vector2(80,300),Vector2(1000,365),Vector2(540,220),Vector2(1010,670),Vector2(70,590)]: decoration("shrub",p)
-		decoration("log",Vector2(770,650));decoration("rock",Vector2(55,390));decoration("rock",Vector2(1030,270))
+		# Restore the old woodland fringe without changing the walkable grid.
+		# Keep the southern crown away from the eastern road and its sign.
+		for p in [Vector2(390,190),Vector2(750,175),Vector2(1120,350),Vector2(1135,840)]:
+			decoration("tree",p)
+		decoration("shrub",Vector2(80,300))
 	elif area_id=="road":
 		var detail_rng:=RandomNumberGenerator.new();detail_rng.seed=7262
 		for i in range(150):
@@ -93,7 +96,6 @@ func build_camp() -> void:
 	prop("fire",Vector2(710,465),Vector2(80,35))
 	prop("chest",Vector2(220,500),Vector2(80,35))
 	prop("table",Vector2(350,575),Vector2(130,55))
-	prop("crate",Vector2(930,430),Vector2(75,35))
 	prop("barrel",Vector2(130,350),Vector2(50,35))
 	prop("supply_crate",Vector2(165,365),Vector2(45,35))
 	point("mara","Mara",Vector2(430,360),"mara","You made it. Bram has been carving boats; Finn knows every bird here. I am keeping the camp supplied. Follow Old Mill Road east. The seized flour is at the mill in the northeast.")
@@ -193,6 +195,10 @@ func build_ground() -> void:
 		ground.material=material
 		add_child(ground)
 		return
+	var grades:=PackedFloat32Array()
+	for n in routes.size():
+		for i in range(1,routes[n].size()):grades.append(preload("res://scripts/road_network.gd").width(self,n,i))
+	grades.resize(16);material.set_shader_parameter("grades",grades)
 	material.set_shader_parameter("count",segments.size())
 	while segments.size()<16: segments.append(Vector4.ZERO)
 	material.set_shader_parameter("segments",segments);ground.material=material;add_child(ground)

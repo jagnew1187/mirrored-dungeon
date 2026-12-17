@@ -3,7 +3,7 @@ const Seed=preload("res://scripts/world_seed.gd")
 const Gen=preload("res://scripts/world_generator_v1.gd")
 # Bands in the authored portion of both map generations, followed by streamed sites.
 const SITES={
- "vigil":[[604,473,"garden","songbird finch"],[715,600,"garden","rabbit"]],
+ "vigil":[[462,118,"garden","songbird"]],
  "bannerfall":[[340,404,"yard","hen hen rooster"],[1550,325,"garden","finch squirrel"],[865,731,"garden","songbird"],[165,1145,"drain","rat rat"],[1760,1170,"verge","dog crow"],[1320,1172,"yard","hen"],[440,612,"court","tabby"],[1170,572,"court","black"],[1520,865,"court","gray"],[812,952,"court","ginger"]],
  "road":[[397,396,"forest","deer rabbit songbird"],[1060,316,"forest","squirrel grouse"],[1560,330,"forest","wolf"],[2390,310,"grain","rat rat"],[1260,880,"camp","dog"],[468,1320,"verge","pheasant rabbit"],[1780,1510,"ruin","crow raven"],[862,1900,"verge","rabbit pheasant"]],
  "we03_wood":[[382,1668,"wood","deer rabbit songbird"],[1135,1490,"wood","squirrel grouse deer"],[512,1152,"wood","wolf wolf"],[1200,893,"wood","grouse squirrel"],[614,421,"wood","deer songbird"],[1350,312,"deep","bear"],[2460,409,"ruin","raven"],[2800,1460,"forest","pheasant finch"],[808,726,"wood","buck"]]

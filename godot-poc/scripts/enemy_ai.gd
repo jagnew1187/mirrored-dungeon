@@ -4,7 +4,7 @@ const DATA = {
 	"militia":{"name":"Militia Fighter","hp":72.0,"speed":78.0,"range":46.0,"windup":0.42,"recovery":0.55,"damage":9.0},
 	"archer":{"name":"Archer","hp":58.0,"speed":70.0,"range":290.0,"windup":0.7,"recovery":1.0,"damage":10.0},
 	"shield":{"name":"Shielded Soldier","hp":72.0,"speed":65.0,"range":50.0,"windup":0.65,"recovery":0.85,"damage":13.0},
-	"raider":{"name":"Raider","hp":52.0,"speed":115.0,"range":46.0,"windup":0.3,"recovery":0.9,"damage":7.0},
+	"raider":{"name":"Highwayman","hp":52.0,"speed":115.0,"range":46.0,"windup":0.3,"recovery":0.9,"damage":7.0},
 	"enforcer":{"name":"Mill Enforcer","hp":300.0,"speed":72.0,"range":95.0,"windup":0.9,"recovery":1.2,"damage":20.0}
 }
 var game: Node
@@ -25,6 +25,8 @@ func update(delta: float) -> void:
 		a.visible=distance<850;a.set_process(a.visible)
 		if distance>900: a.moving=false;continue
 		var config: Dictionary=DATA[e.role]
+		if e.has("outlaw"):
+			config=config.merged(e.outlaw,true)
 		e.cooldown=maxf(0,e.cooldown-delta);e.stagger=maxf(0,e.stagger-delta)
 		a.modulate=Color.WHITE
 		if e.stagger>0: a.moving=false;continue
@@ -32,7 +34,7 @@ func update(delta: float) -> void:
 		var clear: bool=game.area.line_clear(a.position,game.hero.position)
 		if e.state=="return":
 			if a.position.distance_to(e.home)<44: e.state="idle";e.wander_at=game.elapsed+2
-		elif e.state not in ["windup","recover","lunge","burst"] and distance<330 and clear: e.state="pursue"
+		elif e.state not in ["windup","recover","lunge","burst"] and distance<config.get("notice",330) and clear: e.state="pursue"
 		if e.state=="recover":
 			e.windup-=delta;a.moving=false
 			if e.windup<=0: e.state="pursue";e.cooldown=0.65 if e.role=="archer" else e.cooldown

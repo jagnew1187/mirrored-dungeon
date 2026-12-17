@@ -1,12 +1,13 @@
 extends "res://scripts/seeded_game.gd"
+var herbs=preload("res://scripts/herbalism.gd").new()
 var fauna=preload("res://scripts/fauna.gd").new()
 var civilians=preload("res://scripts/life01_population.gd").new()
 func _ready() -> void:
-	fauna.game=self; civilians.game=self;super._ready()
+	herbs.game=self;fauna.game=self; civilians.game=self;super._ready()
 func enter_area(id: String,restored_health: float=-1.0,entrance: String="",lateral: float=0.0) -> void:
-	fauna.detach()
+	herbs.detach();fauna.detach()
 	civilians.detach();super.enter_area(id,restored_health,entrance,lateral);civilians.attach(area)
-	fauna.attach()
+	fauna.attach();herbs.attach()
 func select_class(kind: String) -> void:
 	civilians.detach();super.select_class(kind)
 func continue_campaign(id: String) -> void:
@@ -35,7 +36,7 @@ func valid_combat_target(actor) -> bool:
 	if not is_instance_valid(actor) or not enemies.any(func(e):return e.actor==actor): return false
 	return super.valid_combat_target(actor)
 func _physics_process(delta: float) -> void:
-	super._physics_process(delta);fauna.tick(delta);civilians.tick(delta)
+	super._physics_process(delta);fauna.tick(delta);civilians.tick(delta);herbs.tick(delta)
 
 func damage_enemy(e: Dictionary, amount: float, source:=Vector2.INF) -> void:
 	if e.get("wild",false):
@@ -46,10 +47,22 @@ func damage_enemy(e: Dictionary, amount: float, source:=Vector2.INF) -> void:
 	super.damage_enemy(e,amount,source)
 
 func enemy_defeated(e: Dictionary) -> void:
+	civilians.witness(e)
 	if e.get("wild",false):fauna.defeat(e)
 	else:super.enemy_defeated(e)
 
+func nearby_interaction() -> Dictionary:
+	var primary:=super.nearby_interaction()
+	if primary.get("kind")=="loot":return primary
+	var plant:Dictionary=herbs.nearby()
+	if not plant.is_empty() and (primary.is_empty() or hero.position.distance_to(plant.pos)<hero.position.distance_to(primary.pos)):return plant
+	return primary
+
 func interact(p: Dictionary) -> void:
+	if p.get("kind")=="herb":herbs.gather(p);return
+	if p.get("kind")=="remedies":
+		if area.area_id=="vigil" and hero.position.distance_to(herbs.TABLE)<=90:herbs.menu()
+		return
 	if p.id=="fauna-nest":
 		var note: String=fauna.gather(["bird_egg","down","common_feather"])
 		persist();overlay.dialogue(p,"An old nest has fallen into the grass."+note);return

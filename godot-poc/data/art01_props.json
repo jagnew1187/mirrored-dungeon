@@ -270,21 +270,10 @@
     "bedroll_supplies": {
       "id": "bedroll_supplies",
       "sprite": "res://assets/art01/bedroll_supplies.png",
-      "source_size": [
-        1651,
-        953
-      ],
-      "source_bbox": [
-        129,
-        31,
-        1621,
-        929
-      ],
-      "scale": 0.0334075723830735,
-      "ground_origin": [
-        798.5,
-        814
-      ],
+      "source_size": [54, 32],
+      "source_bbox": [3, 3, 54, 32],
+      "scale": 1.0,
+      "ground_origin": [27, 28],
       "footprint": [
         35,
         12

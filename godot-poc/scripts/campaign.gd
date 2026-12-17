@@ -20,10 +20,13 @@ var error := ""
 
 func fresh(kind: String, hero_name := "") -> void:
 	migration_notice=""
-	data={"version":1,"class":kind,"name":hero_name if not hero_name.strip_edges().is_empty() else {"knight":"Alden","mage":"Seren","rogue":"Corvin"}[kind],"xp":0,"gold":30,"quest":"meet_mara","defeated":{},"claims":{},"checkpoint":"vigil","upgraded":false,"weapon_equipped":false}
+	data={"version":1,"class":kind,"name":hero_name if not hero_name.strip_edges().is_empty() else {"knight":"Alden","mage":"Seren","rogue":"Corvin"}[kind],"xp":0,"gold":0,"quest":"meet_mara","defeated":{},"claims":{},"checkpoint":"vigil","upgraded":false,"weapon_equipped":false}
 	slot="%s_%s_%s"%[kind,Time.get_unix_time_from_system(),Time.get_ticks_usec()]
-	data.version=4;data.character_id="protagonist";data.recovery=[];data.legacy_loadouts=[];data.favorites=[];data.locks=[];data.loadouts=[{"name":"Travel","items":{}},{"name":"Battle","items":{}}];data.inventory=[{"id":"tonic","count":2}];data.stash=[]
+	data.version=4;data.character_id="protagonist";data.recovery=[];data.legacy_loadouts=[];data.favorites=[];data.locks=[];data.loadouts=[{"name":"Travel","items":{}},{"name":"Battle","items":{}}];data.inventory=[];data.stash=[]
 	data.equipped={"weapon":Gear.STARTER[kind],"armor":"coat"};data.loot={};revision+=1;effects.clear()
+	# Only new campaigns bind their issued kit. Legacy saves keep their sale rules.
+	data.issued_kit=true
+	data.silver=0;data.copper=0
 	data.economy_version=1;data.people=0;data.potion_wait=0.0;data.quick={}
 	if kind=="mage": data.mana=100.0
 	data.cycle=0;data.respawn_remaining=0.0;data.random_dead=[];data.recovered=false
@@ -82,6 +85,11 @@ func validate(raw: Variant) -> Dictionary:
 	if not (remainder is int or remainder is float) or remainder!=int(remainder) or int(remainder) not in [0,1,2]: return {}
 	result.economy_version=1
 	result.people=int(remainder)
+	for coin in ["silver","copper"]:
+		var amount: Variant=raw.get(coin,0)
+		if not (amount is int or amount is float) or amount!=int(amount) or amount<0 or amount>=Gear.COIN_BASE: return {}
+		result[coin]=int(amount)
+	if not raw.get("issued_kit",false) is bool: return {}
 	for key in ["mana","potion_wait"]:
 		if raw.has(key) and not (raw[key] is float or raw[key] is int): return {}
 	if raw["class"]=="mage": result.mana=clampf(raw.get("mana",100.0),0,100)
@@ -90,7 +98,7 @@ func validate(raw: Variant) -> Dictionary:
 	if raw.get("quick") is Dictionary:
 		for family in ["hp","mp"]:
 			var pref: Variant=raw.quick.get(family)
-			if pref is String and Gear.ITEMS.has(pref) and Gear.ITEMS[pref].get("resource")==family and pref!="loaf": result.quick[family]=pref
+			if pref is String and Gear.ITEMS.has(pref) and Gear.ITEMS[pref].get("resource")==family and pref not in ["loaf","poultice"]: result.quick[family]=pref
 	result.name=str(raw.get("name",raw["class"])).left(24)
 	result.quest=raw.get("quest","meet_mara")
 	if not result.quest in ["meet_mara","patrol","flour","deliver","done"]: return {}
@@ -274,6 +282,13 @@ func transfer(index: int, deposit: bool) -> bool:
 	if not Gear.add(destination,source[index].id,Gear.STASH_CAPACITY if deposit else Gear.CAPACITY): gear_error="Destination is full. Nothing changed.";return false
 	Gear.remove(source,index);revision+=1;return true
 
+func issued_item(id: String) -> bool:
+	return data.get("issued_kit",false) and id in ["coat",Gear.STARTER[data["class"]]]
+
+func balance_copper() -> int:
+	return balance()*Gear.COPPER_PER_PEOPLE+int(data.get("silver",0))*Gear.COIN_BASE+int(data.get("copper",0))
+
+# Whole People's Marks. Whole-unit transactions leave both minor coins intact.
 func balance() -> int:
 	return int(data.gold)*3+int(data.get("people",0))
 
@@ -329,10 +344,17 @@ func sell(index: int) -> bool:
 	var id: String=data.inventory[index].id
 	if id==Gear.FALSE_MARK: gear_error="Counterfeit marks are not accepted here.";return false
 	if id in ["charm","enforcer_seal"]: gear_error="Keepsakes cannot be sold.";return false
-	var price:=Gear.price(id,false)
-	if price<=0 or balance()+price>300000002: gear_error="Sale unavailable.";return false
+	if issued_item(id): gear_error="Issued equipment cannot be sold.";return false
+	var price:=Gear.proceeds_copper(id)
+	var total:=balance_copper()+price
+	@warning_ignore("integer_division")
+	var whole:=total/Gear.COPPER_PER_PEOPLE
+	if price<=0 or whole>300000002: gear_error="Sale unavailable.";return false
 	if not Gear.remove(data.inventory,index): return false
-	set_balance(balance()+price);return true
+	@warning_ignore("integer_division")
+	data.silver=(total/Gear.COIN_BASE)%Gear.COIN_BASE
+	data.copper=total%Gear.COIN_BASE
+	set_balance(whole);return true
 
 func collect(id: String) -> bool:
 	if not data.loot.has(id): return false

@@ -12,6 +12,22 @@ var fade := 1.0
 static var textures: Dictionary = {}
 static var contacts: Dictionary = {}
 static var silhouettes: Dictionary = {}
+# Shared by species. Only trees in transition or covering the hero use the shader.
+static var tree_materials: Dictionary = {}
+static var active_trees:Dictionary={}
+static var last_cover_frame:Dictionary={}
+var tree_pixels: BitMap
+var cover_pixel:=Vector2i(-10000,-10000)
+var cover_hits:=0
+var release_left:=0.0
+const LEAF_ALPHA:=.38
+const RELEASE_DELAY:=.10
+const HERO_PROBES:=[Vector2i(0,-65),Vector2i(-5,-60),Vector2i(5,-60),
+	Vector2i(-10,-52),Vector2i(0,-52),Vector2i(10,-52),
+	Vector2i(-12,-44),Vector2i(0,-44),Vector2i(12,-44),
+	Vector2i(-10,-36),Vector2i(0,-36),Vector2i(10,-36),
+	Vector2i(-8,-28),Vector2i(0,-28),Vector2i(8,-28),
+	Vector2i(-7,-17),Vector2i(7,-17),Vector2i(-8,-7),Vector2i(8,-7)]
 var shadow: Node2D
 var shadow_radius:=Vector2.ZERO
 var game: Node
@@ -28,6 +44,17 @@ func _ready() -> void:
 	if not is_instance_valid(game):
 		game=get_parent()
 		while is_instance_valid(game) and not game.has_method("spawn_enemy"): game=game.get_parent()
+	# Outdoor Bannerfall stores only. Keep the existing Y-sort node and solid.
+	# The native cask has a painted contact, so skip the generic ellipse.
+	if kind=="barrel" and art_id.is_empty() and preload("res://scripts/art_review.gd").active:
+		if get_parent().get_parent().get("area_id")=="bannerfall":
+			art=texture("res://assets/af03a/cask.png")
+			visual_size=art.get_size()
+			origin=Vector2(15,31)
+			texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+			set_process(false)
+			queue_redraw()
+			return
 	var key:=kind
 	if kind=="tree": key=["oak","pine","birch"][posmod(int(position.x+position.y),3)]
 	if kind in ["tent","pavilion","lean","ridge","command","watch","wall"]:
@@ -65,6 +92,15 @@ func _ready() -> void:
 		var ratio:=visual_size/art.get_size()
 		origin=Vector2(contact.get_center().x,contact.end.y)*ratio
 		shadow_radius=Vector2(maxf(3,contact.size.x*ratio.x*.48),maxf(2,minf(footprint.y*.22,contact.size.x*ratio.x*.16)))
+	if kind=="tree" and not preload("res://scripts/art_review.gd").legacy_trees():
+		texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+		process_priority=5
+		tree_pixels=silhouettes[art.resource_path]
+		if not tree_materials.has(art.resource_path):
+			var shared:=ShaderMaterial.new()
+			shared.shader=preload("res://scripts/tree_cover.gdshader")
+			shared.set_shader_parameter("structure",texture("res://assets/tree_masks/"+key+".png"))
+			tree_materials[art.resource_path]=shared
 	if art:
 		shadow=Node2D.new();shadow.z_index=-1;add_child(shadow)
 		shadow.draw.connect(draw_ground_shadow)
@@ -72,10 +108,72 @@ func _ready() -> void:
 	# Static artwork is drawn once; only near-camera fire is redrawn each frame.
 	queue_redraw()
 
+func _exit_tree()->void:
+	if tree_pixels!=null:active_trees.erase(self)
+
+# Update one set of uniforms per covered species, independent of the number of trees.
+func sync_hero()->void:
+	var frame:=Engine.get_process_frames()
+	var key:=art.resource_path
+	if last_cover_frame.get(key,-1)==frame:return
+	last_cover_frame[key]=frame
+	var sprite:AnimatedSprite2D=game.hero.sprite
+	var pose:=sprite.sprite_frames.get_frame_texture(sprite.animation,sprite.frame)
+	var frame_origin:=Vector2.ZERO
+	if pose is AtlasTexture:
+		frame_origin=pose.region.position
+		pose=pose.atlas
+	var shared:ShaderMaterial=tree_materials[key]
+	shared.set_shader_parameter("hero_atlas",pose)
+	shared.set_shader_parameter("frame_origin",frame_origin)
+	shared.set_shader_parameter("hero_top",sprite.global_position)
+	var layers:=0.0
+	for tree in active_trees:layers+=(1.0-tree.fade)/(1.0-LEAF_ALPHA)
+	shared.set_shader_parameter("overlap",maxf(1.0,layers))
+
+func update_cover(relative:Vector2,delta:float)->void:
+	# Hero feet are the Y-sort origin. Reject most trees before sampling the alpha bitmap.
+	var foot:=Vector2i((origin+relative).round())
+	if relative.y>=0 or foot.y<7 or foot.x< -12 or foot.x>=visual_size.x+12:
+		cover_hits=0
+		cover_pixel=Vector2i(-10000,-10000)
+	elif foot!=cover_pixel:
+		cover_pixel=foot
+		cover_hits=0
+		for offset:Vector2i in HERO_PROBES:
+			var at:=foot+offset
+			if at.x>=0 and at.y>=0 and at.x<visual_size.x and at.y<visual_size.y and tree_pixels.get_bitv(at):
+				cover_hits+=1
+				if cover_hits>=3:break
+	# Three hits to start, two to hold. Bridge small gaps between leaf clusters.
+	if cover_hits>=3 or (cover_hits>=2 and release_left>0):
+		release_left=RELEASE_DELAY
+	else:
+		release_left=maxf(0.0,release_left-delta)
+	var covering:=release_left>0
+	if not covering and fade==1.0:return
+	var next:=move_toward(fade,LEAF_ALPHA if covering else 1.0,delta*(3.8 if covering else 2.8))
+	if fade==next:return
+	if fade==1.0:
+		material=tree_materials[art.resource_path]
+		active_trees[self]=true
+	fade=next
+	if fade==1.0:
+		material=null
+		active_trees.erase(self)
+	queue_redraw()
+
 func _process(delta: float) -> void:
 	if not is_instance_valid(game) or not is_instance_valid(game.hero): return
 	var relative: Vector2=game.hero.global_position-global_position
-	visible=absf(relative.x)<950 and absf(relative.y)<780
+	# A clamped camera can see well beyond a fixed radius around the player.
+	# Canvas culling uses the complete sprite bounds, including overhanging crowns.
+	if tree_pixels!=null:
+		if fade<1.0 or (relative.y<0 and relative.y>=-origin.y and absf(relative.x)<=visual_size.x+12):
+			update_cover(relative,delta)
+		if fade<1.0:sync_hero()
+		return
+	visible=kind=="tree" or (absf(relative.x)<950 and absf(relative.y)<780)
 	if not visible: return
 	var cover:=kind.begins_with("city_") or kind in ["tree","house","checkpoint","tent","pavilion","lean","ridge","command","watch","wall","shrub","rock","log"]
 	var obscures:=cover and relative.y<0 and relative.y>-origin.y+25 and absf(relative.x)<visual_size.x*.43
@@ -129,7 +227,7 @@ func ground_contact(tex: Texture2D) -> Rect2:
 	if contacts.has(key): return contacts[key]
 	var pixels:=tex.get_image()
 	if pixels.is_compressed(): pixels.decompress()
-	if kind in ["house","checkpoint"] or (kind.begins_with("city_") and visual_size.y>=150):
+	if kind in ["tree","house","checkpoint"] or (kind.begins_with("city_") and visual_size.y>=150):
 		var mask:=BitMap.new()
 		mask.create_from_image_alpha(pixels,.42)
 		silhouettes[key]=mask

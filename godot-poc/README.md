@@ -1,9 +1,7 @@
-# Mirrored Dungeon · FAUNA-03
+# Mirrored Dungeon · ART-FOUNDATION-03B
 
-[Play Mirrored Dungeon](https://jagnew1187.github.io/mirrored-dungeon/?v=fauna03-daeaf0fce81f)
+[Play the restored trees release](https://jagnew1187.github.io/mirrored-dungeon/?v=art03b-trees-1bb53e7d7219)
 
-Open project.godot in Godot 4.7.2. The main web game uses real-time combat and a separate save library. Existing playtests keep their own URLs.
+Open project.godot in Godot 4.7.2. Select Living World Walk to explore Vigil and the woodland roads. The main release uses layered tree opacity, full canopy visibility at the camera edges and four restored perimeter trees in Vigil.
 
-Watch for wolves and bears away from the roads in Pilgrim’s Wood. Look for cats in Bannerfall’s courtyards.
-
-Visit Iva at Vigil for supplies. Use H to heal or M for Mage mana. In Bannerfall, inspect the Salt Merchant’s invoice to investigate counterfeit marks. Sol at the Brass Bell collects samples.
+The main web export uses a separate browser save library. Earlier FAUNA-03 and [restored trees playtest](https://jagnew1187.github.io/mirrored-dungeon/experiments/art03b-trees/) saves remain separate.

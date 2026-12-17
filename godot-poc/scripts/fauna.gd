@@ -25,10 +25,11 @@ func attach() -> void:
  sites=Habitat.plan(a.area_id,a.layout if a.has_method("stream_step") else {})
  clock=0
  if a.area_id=="vigil":
-  a.point("fauna-nest","Fallen nest",Vector2(575,345),"inspect","A fallen nest")
+  var nest_at:=Vector2(590,193)
+  a.point("fauna-nest","Fallen nest",nest_at,"inspect","A fallen nest")
   var nest:=Sprite2D.new()
-  nest.texture=load("res://assets/fauna/nest.png");nest.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-  nest.position=Vector2(575,333);a.actors.add_child(nest)
+  nest.texture=load("res://assets/af03a/nest.png" if preload("res://scripts/art_review.gd").active else "res://assets/fauna/nest.png");nest.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+  nest.position=nest_at-Vector2(0,16);a.actors.add_child(nest)
 func gather(materials: Array) -> String:
  var note:=""
  for key in materials:
@@ -232,6 +233,8 @@ func threat(e: Dictionary,dist: float,dt: float) -> String:
  var hero: Vector2=game.hero.position
  var sight: bool=dist<maxf(s.detect,s.reach+15) and game.area.line_clear(a.position,hero)
  if e.stagger>0:return "hurt"
+ if e.has("repel_until") and e.repel_until>game.civilians.data.clock:
+  return "run" if walk(e,e.goal,s.speed,dt) else "alert"
  if (e.role in ["wolf","bear"] and dist<365 and hero_gap<69) or hero.distance_to(e.home)>s.leash or a.position.distance_to(e.home)>s.leash:
   if e.state in ["alert","chase","strike","recover"] or e.aware:e.state="return";e.aware=false
   elif e.state!="return":return wander(e,dt)

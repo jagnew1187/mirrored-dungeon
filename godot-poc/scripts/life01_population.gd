@@ -21,6 +21,9 @@ func attach(next: Node) -> void:
 	var specs:Array=area.room.residents if indoor else Catalog.definitions(game.campaign.data,area.area_id=="bannerfall")
 	for spec in specs:
 		var id: String=spec.stable_id;var state:=Memory.npc(data.npcs.get(id),spec);data.npcs[id]=state
+		# An earlier route ended inside the Mill Enforcer's territory.
+		if id=="life01:nell" and (state.pos[0]>1630 or state.pos[1]>820):
+			state.pos=spec.stops[0].pos.duplicate();state.stop=0;state.wait=3
 		if indoor:
 			var saved:=Memory.position(state.pos,area.spawn)
 			if not area.clear(saved,12) or area.route(saved,area.spawn).is_empty():
@@ -120,12 +123,12 @@ func tick(delta: float) -> void:
 				if person.danger_until<=data.clock: continue
 				person.social_until=0;ambient.clear()
 			if person.danger_until>data.clock:
-				if person.spec.danger=="alert": person.activity="alert";active[id].fine_path.clear();continue
+				if person.spec.danger=="alert" and not person.get("yielding",false): person.activity="alert";active[id].fine_path.clear();continue
 				person.activity="fleeing"
 				if navigation_budget>0 and active[id].fine_path.is_empty() and data.clock>=active[id].navigation_due and pos(person).distance_to(person.danger_goal)>20: plan(id,person.danger_goal);navigation_budget-=1
 				continue
 			elif person.activity in ["fleeing","alert"]:
-				person.state.stop=0;person.state.wait=0;person.coarse.clear();active[id].fine_path.clear()
+				person.yielding=false;person.state.stop=0;person.state.wait=0;person.coarse.clear();active[id].fine_path.clear()
 		advance_schedule(id,step,not active.has(id))
 		if active.has(id) and person.state.wait<=0 and navigation_budget>0 and active[id].fine_path.is_empty() and data.clock>=active[id].navigation_due:
 			var goal:=travel_goal(person)
@@ -171,16 +174,57 @@ func plan(id: String,goal: Vector2) -> void:
 	var start:=Time.get_ticks_usec();actor.fine_path=area.route(actor.position,safe)
 	metrics.path_requests+=1;metrics.path_usec+=Time.get_ticks_usec()-start
 	# Avoidance is nonblocking: actors use static-world collision only and can pass.
+func guard_response(person: Dictionary,actor: Node,enemy: Dictionary,gap: float) -> void:
+	if person.spec.sprite!="guard":return
+	if enemy.role=="enforcer":
+		person.yielding=true
+		return
+	if not enemy.get("wild",false) or enemy.role not in ["wolf","rat"] or not enemy.hostile:return
+	if gap>96 or data.clock<person.get("next_defense",0.0):return
+	if not person.spec.stops.any(func(stop):return actor.position.distance_to(Roads.v(stop.pos))<245):return
+	if game.target==enemy.actor or game.engaged_target==enemy.actor or enemy.actor.health<enemy.actor.max_health:return
+	if not area.line_clear(actor.position,enemy.actor.position):return
+	# A defensive check only. Never deal a lethal blow or enter the reward pipeline.
+	person.next_defense=data.clock+5.0
+	actor.face(actor.position.direction_to(enemy.actor.position))
+	enemy.actor.show_hit(actor.position)
+	enemy.stagger=.35;enemy.aware=false;enemy.state="return";enemy.cool=4.0
+	enemy.goal=game.fauna.destination(enemy,actor.position.direction_to(enemy.actor.position))
+	enemy.repel_until=data.clock+1.4
+
+func witness(enemy: Dictionary) -> void:
+	if enemy.role not in ["wolf","enforcer"]:return
+	if enemy.role=="enforcer" and enemy.id!=game.ELITE:return
+	for id in active:
+		var person: Dictionary=people[id]
+		if person.spec.sprite!="guard" or active[id].position.distance_to(enemy.actor.position)>385:continue
+		person.report=enemy.role;person.until=data.clock+90.0
+
+func watch_line(id: String) -> String:
+	var person: Dictionary=people[id]
+	if person.spec.sprite!="guard" or person.danger_until>data.clock:return ""
+	var event: String=person.get("report","") if person.get("until",0)>data.clock else ""
+	if event.is_empty() and id=="life01:nell" and game.campaign.data.claims.has(game.ELITE):event="enforcer"
+	if event.is_empty():return ""
+	var claim: String="watch03:"+id+":"+event
+	if game.campaign.data.claims.has(claim):return ""
+	game.campaign.data.claims[claim]=true
+	if event=="wolf":return "That wolf had the carters turning back. Thank you."
+	if id=="life01:lyra":return "I was tending the fire when the shouting started. That's all I saw."
+	return "Word from the mill travels fast. Officially, I've nothing to report."
+
 func react_to_danger(id: String) -> void:
 	var person: Dictionary=people[id];var actor: Node=active[id]
-	var nearest: Node2D;var distance:=170.0
+	var nearest: Node2D;var distance:=170.0;var incident: Dictionary={}
 	for enemy in game.enemies:
 		metrics.danger_checks+=1
 		if not is_instance_valid(enemy.actor) or enemy.actor.dying: continue
 		var gap: float=actor.position.distance_to(enemy.actor.position)
 		var threatening: bool=enemy.actor.moving or enemy.actor.attacking or enemy.get("state","") in ["chase","attack","windup"] or gap<55
-		if threatening and gap<distance: distance=gap;nearest=enemy.actor
+		if enemy.role=="enforcer" and person.spec.sprite=="guard":threatening=true
+		if threatening and gap<distance: distance=gap;nearest=enemy.actor;incident=enemy
 	if nearest==null: return
+	guard_response(person,actor,incident,distance)
 	if person.danger_until<=data.clock or actor.position.distance_to(person.danger_goal)<20:
 		var away: Vector2=nearest.position.direction_to(actor.position)
 		if away==Vector2.ZERO: away=Vector2.LEFT
@@ -216,6 +260,8 @@ func talk(id: String) -> void:
 	var rumor: String=lines[person.spec.dialogue].rumor.replace("{destination}",str(person.spec.stops[1].name))
 	if game.campaign.false_count()>0 and lines[person.spec.dialogue].has("counterfeit"):
 		rumor=lines[person.spec.dialogue].counterfeit
+	var note:=watch_line(id)
+	if not note.is_empty():text+="\n"+note
 	data.rumors[id]=true
 	game.cancel_approach();game.stop_auto_attack();game.target=null;capture();game.persist()
 	game.overlay.dialogue({"id":id,"name":person.spec.name+" · "+person.spec.role.capitalize(),"kind":"civilian","pos":active[id].position},text+"\n\n"+rumor)

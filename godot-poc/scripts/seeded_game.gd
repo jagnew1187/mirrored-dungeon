@@ -13,7 +13,7 @@ func select_class(kind: String) -> void:
 	if seed.is_empty(): overlay.notify("Numeric seed must fit unsigned 64-bit (0 through 18446744073709551615).");return
 	super.select_class(kind)
 	var start:=Time.get_ticks_usec()
-	campaign.data.world={"seed":seed,"version":1,"profile":"hybrid-large-v1","regions":{},"discoveries":{},"populations":{}}
+	campaign.data.world={"seed":seed,"version":1,"profile":"hybrid-large-v1","flora_layout":2,"regions":{},"discoveries":{},"populations":{}}
 	for region in Gen.SIZES: campaign.data.world.regions[region]=Gen.layout(seed,region)
 	generation_ms=(Time.get_ticks_usec()-start)/1000.0
 	overlay.minimap.cache.clear();persist()
@@ -72,7 +72,13 @@ func update_seeded_population(delta: float) -> void:
 			if state.remaining>0 or hero.position.distance_to(home)<950: continue
 			state.dead=false;state.cycle+=1;state.erase("hp");state.erase("pos");state.remaining=60.0
 		if enemies.any(func(e):return e.id==spec.id): continue
+		if spec.role=="raider":
+			if not area.outlaw_posts.has(spec.id):area.outlaw_posts[spec.id]=preload("res://scripts/road_network.gd").outlaw_post(area,home)
+			var post:Vector2=area.outlaw_posts[spec.id]
+			if not post.is_finite():continue
+			home=post
 		var p:=Gen.v(state.pos) if state.has("pos") else home
+		if spec.role=="raider" and preload("res://scripts/road_network.gd").highway_distance(area,p)<155:p=home
 		if not area.clear(p,16): p=home
 		if not area.clear(p,16): continue
 		spawn_enemy(p,spec.id,false,spec.role);var enemy: Dictionary=enemies.back();enemy.seeded=true;enemy.home=home

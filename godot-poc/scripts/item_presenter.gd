@@ -13,7 +13,7 @@ static func set_status(items: Dictionary, set_id: String) -> String:
 static func describe(model: RefCounted, id: String, target: String="", worn:=false) -> String:
 	var item: Dictionary=Gear.ITEMS[id]
 	if item.category=="crafting_material":
-		return item.name+" · "+item.rarity+"\nCrafting material · "+item.source+"\n"+item.description+"\nStack limit 20 · Sell "+Gear.marks(Gear.price(id,false))
+		return item.name+" · "+item.rarity+"\nCrafting material · "+item.source+"\n"+item.description+"\nStack limit 20 · Sell "+Gear.sale_label(id)
 	if id==Gear.FALSE_MARK:
 		return item.name+"\n"+item.description+"\n\nEvidence · Stack limit 10\nNo face value. Shops refuse these coins. Sol at the Brass Bell collects unusual mintings."
 	if item.has("resource"):

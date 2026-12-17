@@ -10,17 +10,22 @@ uniform int floor_variant=0;
 uniform bool comparison_interior=false;
 uniform int count=0;
 uniform vec4 segments[16];
+uniform float grades[16];
 float random(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void fragment(){
  vec2 p=floor(UV*map_size/2.0)*2.0;
- float distance=10000.0;
- for(int i=0;i<16;i++){if(i>=count){break;}vec2 a=segments[i].xy;vec2 b=segments[i].zw;vec2 ab=b-a;float t=clamp(dot(p-a,ab)/dot(ab,ab),0.0,1.0);distance=min(distance,length(p-(a+t*ab)));}
+ float distance=10000.0; float paving=10000.0; float highway=10000.0;
+ for(int i=0;i<16;i++){if(i>=count){break;}vec2 a=segments[i].xy;vec2 b=segments[i].zw;vec2 ab=b-a;float t=clamp(dot(p-a,ab)/dot(ab,ab),0.0,1.0);float grade=max(grades[i],0.01);float gap=length(p-(a+t*ab));distance=min(distance,gap*grade);if(grade<2.0){paving=min(paving,gap*grade);}if(grade<0.95){highway=min(highway,gap);}}
  float rough=sin(p.x*.043)*3.0+sin(p.y*.037)*4.0+(random(floor(p/4.0))-.5)*12.0;
  float dirt=1.0-smoothstep(58.0,105.0,distance+rough);
  if(camp){float edge=length((p-vec2(575.0,385.0))/vec2(490.0,300.0));dirt=max(dirt,1.0-smoothstep(.80,1.03,edge+rough*.002));}
  vec4 grass=mix(texture(tile0,p/128.0),texture(tile3,p/128.0),.24+.15*sin(p.x*.012)*sin(p.y*.015));
  vec4 color=mix(grass,texture(tile1,p/128.0),dirt);
- float stone=(1.0-smoothstep(22.0,43.0,distance+rough))*.8;
+ float stone=(1.0-smoothstep(17.0,39.0,paving+rough))*.53;
+ float curb=highway+rough*.34;
+ stone=max(stone,.95*(1.0-smoothstep(54.0,72.0,curb)));
+ stone=max(stone,.24*step(.74,random(floor(p/5.0)))*dirt);
+ color.rgb*=1.0-.12*(1.0-smoothstep(1.0,5.0,abs(curb-65.0)));
  vec2 stone_p=p;
  float scale=floor_variant==1?1.25:1.5;
  if(floor_variant>0){stone_p=p/scale;}

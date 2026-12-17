@@ -1,15 +1,14 @@
 {
   "game": "Mirrored Dungeon",
-  "release": "FAUNA-03 Living World",
-  "pass": "FAUNA-03",
+  "release": "ART-FOUNDATION-03B Restored Trees",
+  "pass": "ART-FOUNDATION-03B",
   "godot": "4.7.2",
-  "sourceSha256": "c24741d97801320e7e5b9d89c4c7527b0b82ab9a082bf7940fe29022635cfc18",
-  "mainPack": "fauna03-daeaf0fce81f.pck",
-  "packSha256": "daeaf0fce81f8a0c733996c302ebc850ead5babd47c9679c27dc89154f93192f",
+  "sourceSha256": "54449b9fb44defaf4b2d7d46801bfd936a62cf0e3aa6dd57cb8c3529328abcac",
+  "mainPack": "art03b-trees-1bb53e7d7219.pck",
+  "packSha256": "1bb53e7d721968be5a762874258914003bb4169352cb2ac22dd8c71dcae9d89f",
   "features": [
-    "Revised wildlife artwork and animation",
-    "Woodland predators, defensive animals and Bannerfall cats",
-    "Real-time combat, merchants and counterfeit marks",
-    "Separate FAUNA-03 saves"
+    "Restored perimeter trees and full canopy visibility",
+    "Layered foliage transparency",
+    "Separate main release saves"
   ]
 }

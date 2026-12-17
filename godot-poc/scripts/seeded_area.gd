@@ -1,5 +1,6 @@
 extends "res://scripts/we03_area.gd"
 const Gen=preload("res://scripts/world_generator_v1.gd")
+var outlaw_posts: Dictionary={}
 var layout: Dictionary
 var sites:=preload("res://scripts/world_sites.gd").new()
 var chunks: Dictionary={}
@@ -47,6 +48,11 @@ func _ready() -> void:
 				var direction: Vector2=Gen.v(layout.quest_cache)-p.pos
 				var bearing: String=("south" if direction.y>0 else "north")+("east" if direction.x>0 else "west")
 				p.text="The inscription points to the Watchfire relay northeast of this shrine. An optional pilgrim cache lies %s, beside the %s on a secondary trail."%[bearing,cache_landmark.name.to_lower()]
+	if area_id=="road":
+		var future:=preload("res://scripts/road_network.gd").SOUTH.duplicate()
+		future.from=Vector2(3300,1760);future.edge=Vector2(3300,bounds.y)
+		set_meta("future_connection",future)
+		point("south_works","Southbank works",Vector2(3300,1832),"landmark","Southbank ferry road · grading halted. The bridge is unfinished.")
 	for poi in layout.pois:
 		if area_id=="we03_wood" and poi.pos==layout.quest_cache: continue
 		point(poi.id,poi.name,Gen.v(poi.pos),"procedural","An old refuge beside a lesser-used trail. Search for supplies.")
@@ -108,6 +114,9 @@ func begin_chunk(cell: Vector2i) -> void:
 		if j.solid:
 			var rect:=Rect2(j.pos-Vector2(j.size.x/2,j.size.y),j.size);rectangles.append(rect);register_rect(rect)
 	chunks[cell]={"root":root,"records":records,"rects":rectangles,"bodies":[],"cursor":0,"nav":0,"ready":false,"born":start,"generation_ms":(Time.get_ticks_usec()-start)/1000.0,"props_us":0,"nav_us":0}
+	if has_meta("future_connection") and cell==Vector2i(2,1):
+		var barrier:=preload("res://scripts/road_works.gd").new()
+		barrier.position=Vector2(3300,1854);root.add_child(barrier)
 	make_ground(cell,root)
 	peak_chunks=maxi(peak_chunks,chunks.size())
 
@@ -125,7 +134,9 @@ func make_ground(cell: Vector2i,root: Node2D) -> void:
 			var p: Vector2=road[i-1];var q: Vector2=road[i]
 			if region.intersects(Rect2(p.min(q)-Vector2.ONE,p.max(q)-p.min(q)+Vector2(2,2))) and p!=q:
 				segments.append(Vector4(p.x,p.y,q.x,q.y))
-				widths.append(1.0 if index<sites.lanes.size() else 2.05)
+				widths.append(preload("res://scripts/road_network.gd").width(self,index,i))
+	if has_meta("future_connection") and cell==Vector2i(2,1):
+		segments.append(Vector4(3300,1760,3300,1854));widths.append(1.55)
 	assert(segments.size()<=64,"Chunk road shader capacity exceeded")
 	widths.resize(64)
 	mat.set_shader_parameter("widths",widths)

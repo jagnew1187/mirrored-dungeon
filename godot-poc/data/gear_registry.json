@@ -2393,7 +2393,7 @@
     "set": "",
     "trade_good": false,
     "source": "nest",
-    "sell_marks": 1
+    "sell_copper": 1
   },
   "raven_feather": {
     "name": "Raven Feather",
@@ -2477,7 +2477,7 @@
     "set": "",
     "trade_good": false,
     "source": "nest",
-    "sell_marks": 2
+    "sell_copper": 2
   },
   "bird_egg": {
     "name": "Bird Egg",
@@ -2498,7 +2498,7 @@
     "set": "",
     "trade_good": false,
     "source": "nest",
-    "sell_marks": 2
+    "sell_copper": 2
   },
   "dog_fang": {
     "name": "Dog Fang",
@@ -2520,5 +2520,153 @@
     "trade_good": false,
     "source": "dog",
     "sell_marks": 3
+  },
+  "redleaf": {
+    "name": "Redleaf",
+    "description": "Crush the scarlet leaves for a poultice or healing draught.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Common",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "Woodland margins",
+    "sell_copper": 1
+  },
+  "silvermint": {
+    "name": "Silvermint",
+    "description": "A cooling herb for mana potions.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Common",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "Shaded ground",
+    "sell_copper": 1
+  },
+  "marshroot": {
+    "name": "Marshroot",
+    "description": "Bruised roots bind a field dressing.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Common",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "Damp hollows",
+    "sell_copper": 1
+  },
+  "sunblossom": {
+    "name": "Sunblossom",
+    "description": "The yellow petals steep well with redleaf.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Common",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "Sunny meadows",
+    "sell_copper": 1
+  },
+  "bittercap": {
+    "name": "Bittercap Mushroom",
+    "description": "An earthy fungus. Keep for future remedies.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Common",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "Shaded woodland",
+    "sell_copper": 1
+  },
+  "wildflower": {
+    "name": "Wildflower",
+    "description": "Steep these petals with silvermint.",
+    "slot": "",
+    "slots": [
+      ""
+    ],
+    "category": "crafting_material",
+    "classes": [],
+    "mods": {},
+    "value": 0,
+    "stack": 20,
+    "rarity": "Common",
+    "hands": 1,
+    "gate": "",
+    "icon": 74,
+    "set": "",
+    "trade_good": false,
+    "source": "Roadside grass",
+    "sell_copper": 1
+  },
+  "poultice": {
+    "name": "Field Poultice",
+    "slot": "",
+    "category": "consumable",
+    "classes": [],
+    "mods": {},
+    "value": 1,
+    "stack": 5,
+    "rarity": "Common",
+    "description": "Apply from your bag for 18 health. Shares the potion cooldown.",
+    "hands": 1,
+    "slots": [
+      ""
+    ],
+    "set": "",
+    "gate": "",
+    "icon": 74,
+    "sell_marks": 2,
+    "resource": "hp",
+    "restore": 18,
+    "source": "Vigil herb table"
   }
 }

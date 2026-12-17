@@ -439,12 +439,12 @@ func page(id: String) -> void:
 			text("A G N E W   F O R G E",Palette.META,Palette.MUTED)
 			text("Mirrored Dungeon",Palette.TITLE,Palette.PAPER)
 			text("T H E   L A S T   V I G I L",Palette.LABEL,Palette.GOLD)
-			text("FAUNA-03   \u00b7   Separate saves",Palette.TOOLTIP,Palette.MUTED)
+			text("ART-FOUNDATION-03B   \u00b7   Separate saves",Palette.TOOLTIP,Palette.MUTED)
 			var has_save: bool=sorted_slots().any(func(e):return not e.record.is_empty())
 			option("Continue",continue_latest,not has_save);option("New Campaign",func():page("characters"));option("Load Campaign",func():slot_page=0;page("slots"));option("Settings",func():page("settings"))
 			footer_button("Quit",func():page("quit"))
 			if game.has_method("city_visit") and not game.started: option("Explore Bannerfall",game.city_visit)
-			if game.has_method("prototype_visit") and not game.started: option("FAUNA-03 · Living World Walk",game.prototype_visit)
+			if game.has_method("prototype_visit") and not game.started: option("ART-FOUNDATION-03B · Living World Walk",game.prototype_visit)
 		"pause":
 			title_header("THE LAST VIGIL","World paused · your road can wait.")
 			option("Resume",close);row_buttons(["Character","Inventory","Journal"],[func():character("Equipment"),func():inventory("inventory"),func():page("journal")])
@@ -666,10 +666,15 @@ func show_purse() -> void:
 		row.add_child(coin)
 		var amount:=Label.new()
 		amount.add_theme_font_size_override("font_size",15)
-		amount.text=str(game.campaign.data.gold if key=="kingdom" else game.campaign.data.people)+(" Kingdom" if key=="kingdom" else " People’s")
+		amount.text=str(game.campaign.data.gold if key=="kingdom" else game.campaign.data.people)+(" K" if key=="kingdom" else " P")
 		amount.add_theme_color_override("font_color",Palette.GOLD)
 		row.add_child(amount)
-	if not trading: text(game.campaign.Gear.marks(game.campaign.balance()),16,Palette.GOLD)
+	var change:=Label.new()
+	change.add_theme_font_size_override("font_size",15)
+	change.add_theme_color_override("font_color",Palette.GOLD)
+	change.text="  %d S  %d C"%[game.campaign.data.get("silver",0),game.campaign.data.get("copper",0)]
+	row.add_child(change)
+	if not trading: text("S · Silver Marks of the People   C · Copper Marks of the People",14,Palette.MUTED)
 
 func inventory(mode: String, reset:=true) -> void:
 	if mode in ["stash","recovery"] and not game.at_camp_service(): mode="inventory"
@@ -699,7 +704,7 @@ func build_inventory() -> void:
 	recovery_notice()
 	var built_revision: int=model.revision
 	if trading:
-		if window.size.y>=460: text("1 Kingdom Mark = 3 People’s Marks",15,Palette.MUTED)
+		if window.size.y>=460: text("1 K = 3 P   ·   1 P = %d S   ·   1 S = %d C"%[model.Gear.COIN_BASE,model.Gear.COIN_BASE],15,Palette.MUTED)
 	elif game.at_camp_service(): row_buttons(["Backpack","Stash","Supplies"],[func():inventory("inventory"),func():inventory("stash"),func():inventory("shop")])
 	else: text("Visit a merchant to trade. Your stash is at Vigil.",14,Palette.MUTED)
 	var list: Array=model.data.recovery if bag_mode=="recovery" else (model.data.stash if bag_mode=="stash" else (model.Gear.stock(shop_id()).filter(func(id):return model.Gear.allowed(id,model.data["class"])) if bag_mode=="shop" else model.data.inventory))
@@ -721,7 +726,7 @@ func build_inventory() -> void:
 		if cell>=view.size(): button.text="—\nEmpty";button.disabled=true;continue
 		var index: int=view[cell]
 		var id: String=list[index] if bag_mode=="shop" else list[index].id;var item: Dictionary=model.Gear.ITEMS[id]
-		button.text=item.name+"\n"+(model.Gear.marks(model.Gear.price(id,true),true) if bag_mode=="shop" else "×%d"%list[index].count+(" · "+model.Gear.marks(model.Gear.price(id,false),true) if trading and id not in ["charm","enforcer_seal",model.Gear.FALSE_MARK] else ""))+(" · Equipped" if id in model.data.equipped.values() else "")
+		button.text=item.name+"\n"+(model.Gear.marks(model.Gear.price(id,true),true) if bag_mode=="shop" else "×%d"%list[index].count+(" · "+model.Gear.sale_label(id,true) if trading and id not in ["charm","enforcer_seal",model.Gear.FALSE_MARK] and not game.campaign.issued_item(id) else ""))+(" · Equipped" if id in model.data.equipped.values() else "")
 		if trading and id==model.Gear.FALSE_MARK: button.text+=" · Refused"
 		button.text+=(" · F" if id in model.data.favorites else "")+(" · L" if id in model.data.locks else "")
 		button.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;button.icon=Palette.item_icon(id);button.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER;button.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP;button.expand_icon=true;button.add_theme_constant_override("icon_max_width",40);button.add_theme_color_override("font_color",Palette.rarity(item.rarity))
@@ -948,9 +953,10 @@ func inspect_item(id: String, index: int, mode: String, target: String="") -> vo
 	show_item_popup(id,target,false,true)
 	if trading and mode=="inventory":
 		if id==model.Gear.FALSE_MARK: popup_option("Refused · counterfeit",func():pass,true)
+		elif game.campaign.issued_item(id): popup_option("Issued gear · cannot sell",func():pass,true)
 		elif id in ["charm","enforcer_seal"] or id in model.data.locks: popup_option("Protected · cannot sell",func():pass,true)
 		else:
-			var proceeds: String=model.Gear.marks(model.Gear.price(id,false))
+			var proceeds: String=model.Gear.sale_label(id)
 			popup_option("Sell · "+proceeds,func():confirm_transaction("Sell one "+item.name+" for "+proceeds+"?",func():return model.sell(index),expected))
 		return
 	if mode=="shop":
@@ -967,13 +973,13 @@ func inspect_item(id: String, index: int, mode: String, target: String="") -> vo
 		popup_option("Unfavorite" if id in model.data.favorites else "Favorite",func():apply_inventory(func():return model.toggle_flag(id,"favorites"),expected))
 		popup_option("Unlock" if id in model.data.locks else "Lock against sale",func():apply_inventory(func():return model.toggle_flag(id,"locks"),expected))
 		if not trading and item.has("resource") and sheet_character_id==game.campaign.data.character_id and model.Gear.allowed(id,game.selected):
-			popup_option(("Eat" if id=="loaf" else "Drink")+" · +%d "%item.restore+item.resource.to_upper(),func():apply_inventory(func():return game.consume(index,true),expected),not game.can_drink(item.resource))
-			if id!="loaf":
+			popup_option(("Eat" if id=="loaf" else "Apply" if id=="poultice" else "Drink")+" · +%d "%item.restore+item.resource.to_upper(),func():apply_inventory(func():return game.consume(index,true),expected),not game.can_drink(item.resource))
+			if id not in ["loaf","poultice"]:
 				popup_option("Quick slot · "+item.name,func():apply_inventory(func():return game.assign_quick(id),expected))
 		if game.at_camp_service():
 			popup_option("Deposit one in stash",func():apply_inventory(func():return model.transfer(index,true),expected))
-		if not shop_id().is_empty() and id not in ["charm","enforcer_seal",model.Gear.FALSE_MARK]:
-			var proceeds: String=model.Gear.marks(model.Gear.price(id,false))
+		if not shop_id().is_empty() and id not in ["charm","enforcer_seal",model.Gear.FALSE_MARK] and not game.campaign.issued_item(id):
+			var proceeds: String=model.Gear.sale_label(id)
 			popup_option("Sell · "+proceeds,func():confirm_transaction("Sell one "+item.name+" for "+proceeds+"?",func():return model.sell(index),expected))
 func equipped_item(slot_name: String) -> void:
 	var model=sheet_model()

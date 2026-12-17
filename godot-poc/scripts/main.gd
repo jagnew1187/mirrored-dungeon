@@ -157,6 +157,11 @@ func spawn_enemy(p: Vector2, id: String, random_population: bool, role := "milit
 	var actor:=CharacterBody2D.new();actor.set_script(load("res://scripts/actor.gd"));actor.kind="enemy";actor.role=role;actor.health=enemy_ai.DATA[role].hp;actor.max_health=actor.health;actor.position=p;actor.authored=not random_population;area.actors.add_child(actor);actor.reset_physics_interpolation()
 	enemies.append({"role":role,"aim":Vector2.RIGHT,"pattern":0,"actor":actor,"home":p,"id":id,"encounter":"" if random_population else ENCOUNTER,"random":random_population,"cooldown":0.6,"state":"idle","windup":0.0,"stagger":0.0,"wander":p,"wander_at":elapsed+2.0,"route":PackedVector2Array(),"repath":0.0})
 
+	if role=="raider":
+		var profile:=preload("res://scripts/road_network.gd").profile(area,id)
+		enemies.back().outlaw=profile
+		actor.set_meta("tactical_name",profile.name)
+
 func spawn_random() -> void:
 	for i in range(3):
 		if not random_dead.has(i): spawn_enemy(Vector2(1040+i*100,1370+rng.randf_range(-25,25)),str(i),true,["militia","archer","raider"][i])
@@ -546,7 +551,7 @@ func quick_slot(family: String) -> Dictionary:
 	for i in bag.size():
 		var id: String=bag[i].id
 		var item: Dictionary=campaign.Gear.ITEMS[id]
-		if item.get("resource")!=family or id=="loaf": continue
+		if item.get("resource")!=family or id in ["loaf","poultice"]: continue
 		if id==best.id: best.count+=bag[i].count
 		elif id==preferred or (best.id!=preferred or preferred=="") and item.restore<best.amount:
 			best={"index":i,"id":id,"count":bag[i].count,"amount":item.restore}
@@ -554,7 +559,7 @@ func quick_slot(family: String) -> Dictionary:
 
 func assign_quick(id: String) -> bool:
 	var item: Dictionary=campaign.Gear.ITEMS[id]
-	if id=="loaf" or not item.has("resource") or not campaign.Gear.allowed(id,selected): return false
+	if id in ["loaf","poultice"] or not item.has("resource") or not campaign.Gear.allowed(id,selected): return false
 	campaign.data.quick[item.resource]=id
 	campaign.revision+=1
 	return true
@@ -571,6 +576,7 @@ func quick_use(family: String) -> bool:
 func consume(index: int,from_bag:=false) -> bool:
 	if menu_open and (not from_bag or overlay.page_id!="equipment"): return false
 	if index<0 or index>=campaign.data.inventory.size(): return false
+	if not from_bag and campaign.data.inventory[index].id=="poultice":return false
 	var item: Dictionary=campaign.Gear.ITEMS[campaign.data.inventory[index].id]
 	if not item.has("resource") or not can_drink(item.resource): return false
 	if not campaign.Gear.remove(campaign.data.inventory,index): return false

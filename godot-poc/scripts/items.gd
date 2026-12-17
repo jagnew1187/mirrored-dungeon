@@ -42,6 +42,18 @@ static func stock(shop: String) -> Array:
 static func price(id: String,buying: bool) -> int:
 	return int(ITEMS[id].get("buy_marks" if buying else "sell_marks",ITEMS[id].value*(6 if buying else 3)))
 
+# All legacy prices and quest rewards keep their original units.
+const COIN_BASE=100
+const COPPER_PER_PEOPLE=COIN_BASE*COIN_BASE
+static func proceeds_copper(id: String) -> int:
+	return int(ITEMS[id].get("sell_copper",price(id,false)*COPPER_PER_PEOPLE))
+
+static func sale_label(id: String, compact:=false) -> String:
+	if ITEMS[id].has("sell_copper"):
+		var n:=proceeds_copper(id)
+		return str(n)+(" C" if compact else (" Copper Mark" if n==1 else " Copper Marks")+" of the People")
+	return marks(price(id,false),compact)
+
 static func marks(units: int,compact:=false) -> String:
 	@warning_ignore("integer_division")
 	var royal:=units/3

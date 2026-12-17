@@ -86,6 +86,8 @@ func consider(best:Dictionary,key:String,at:Vector2,priority:int,radius:float,ti
 
 func pick() -> Dictionary:
 	var nearby:Dictionary=game.nearby_interaction()
+	if nearby.get("kind")=="herb":
+		return {"key":nearby.id,"title":nearby.name,"pos":nearby.pos,"detail":game.presentation.action_prompt("Gather","E"),"arrow":Vector2.ZERO,"score":100.0}
 	if nearby.get("kind","")=="loot": return {} # Preserve existing item-label hit testing.
 	var best:Dictionary={}
 	var touch:bool=game.presentation.touch_mode or game.presentation.mobile_web

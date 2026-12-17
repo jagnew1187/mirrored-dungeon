@@ -28,6 +28,9 @@ static func panel(color: Color=INK, margin:=14, edge: Color=GOLD) -> StyleBoxFla
 static func rarity(value: String) -> Color:
 	return {"Common":PAPER,"Uncommon":Color("8ec5a6"),"Improved":Color("8ec5a6"),"Rare":Color("85bfff"),"Epic":Color("cc9afa"),"Legendary":Color("ffc075")}.get(value,PAPER)
 static func item_icon(id: String) -> Texture2D:
+	if id in ["redleaf","silvermint","marshroot","sunblossom","bittercap","wildflower","poultice"]:
+		if not icons.has(id):icons[id]=load("res://assets/flora/"+id+".png")
+		return icons[id]
 	if preload("res://scripts/items.gd").ITEMS.get(id,{}).get("category")=="crafting_material":
 		if not icons.has(id):icons[id]=load("res://assets/fauna/"+id+".png")
 		return icons[id]

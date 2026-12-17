@@ -33,6 +33,13 @@ func refresh() -> void:
 					if clipped.has_area(): footprints.append(clipped)
 				elif solid.size.x>=48 and solid.size.y>=32: footprints.append(solid)
 			cache[area_id]={"bounds":game.area.get_meta("map",Rect2(Vector2.ZERO,game.area.bounds)),"routes":game.area.routes.duplicate(true),"exits":exits,"footprints":footprints}
+			var weights: Array=[]
+			for n in game.area.routes.size():
+				var line:Array=[]
+				for i in range(1,game.area.routes[n].size()):
+					line.append(preload("res://scripts/road_network.gd").width(game.area,n,i))
+				weights.append(line)
+			cache[area_id].weights=weights
 			cache_builds+=1
 		geometry=cache[area_id];queue_redraw();marker.queue_redraw()
 	var next_position: Vector2=game.hero.position
@@ -71,10 +78,13 @@ func _draw() -> void:
 	for footprint in geometry.footprints:
 		var p:=world_to_map(footprint.position);var end:=world_to_map(footprint.end)
 		draw_rect(Rect2(p,end-p),Color("535044"))
-	for route in geometry.routes:
+	for n in geometry.routes.size():
+		var route:Array=geometry.routes[n]
 		var line:=PackedVector2Array()
 		for point in route: line.append(world_to_map(point))
-		if line.size()>1: draw_polyline(line,Color("b19a69"),2,true)
+		for i in range(1,line.size()):
+			var grade:float=geometry.weights[n][i-1]
+			draw_line(line[i-1],line[i],Color("d8bb81") if grade<1 else Color("b19a69") if grade<2 else Color("877859"),2.6 if grade<1 else 1.7 if grade<2 else 1.0,true)
 	for exit in geometry.exits:
 		var p:=world_to_map(exit)
 		draw_rect(Rect2(p-Vector2(3,3),Vector2(6,6)),Color("141c1a"))
