@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="Mirrored Dungeon ART-FOUNDATION-03B Living World"
-config/version="ART-FOUNDATION-03B"
+config/name="Mirrored Dungeon WORLD-04 Living World"
+config/version="WORLD-04"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7")
 

@@ -224,6 +224,7 @@ func continue_campaign(id: String) -> void:
 		if not Rect2(Vector2.ZERO,area.bounds).has_point(p): p=area.spawn
 		if location.area=="bannerfall": p=preload("res://scripts/city.gd").recover(area,p)
 		if area.has_method("ensure_position"): area.ensure_position(p)
+		if area.get("geo")!=null:p=area.geo.recover(area,p)
 		if not area.clear(p,12):
 			# Old saves may occupy the edge of a newly registered shelter.
 			var nearby:=Transitions.placements(area,p,Vector2.DOWN,1)

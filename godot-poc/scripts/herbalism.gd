@@ -57,6 +57,18 @@ func plant(key:String,item:String,at:Vector2,parent:Node)->void:
 
 func scatter(cell:Vector2i,parent:Node,seed:String,records:Array)->void:
  var a=game.area
+ var choices:Array=a.chunks[cell].get("plants",[]) if a.get("geo")!=null else []
+ if choices.is_empty():choices=layout_plants(a,cell,seed,records)
+ var used:Array=[]
+ for choice in choices:
+  used.append(choice.pos)
+  plant(choice.key,choice.item,choice.pos,parent)
+ if not parent.has_node("GroundDetails"):
+  Details.new().dress(a,parent,cell,records,used)
+  if a.get("geo")!=null:a.geo.stand(a,cell,records,used,parent)
+
+func layout_plants(a,cell:Vector2i,seed:String,records:Array)->Array:
+ var choices:Array=[]
  var forest:bool=a.area_id=="we03_wood"
  var stream=Seed.stream(seed,a.area_id,"herbs",str(cell))
  var origin:=Vector2(cell*Gen.CHUNK)
@@ -83,10 +95,10 @@ func scatter(cell:Vector2i,parent:Node,seed:String,records:Array)->void:
     at=(wood.pos+Vector2.from_angle(trial*2.4)*(38+trial)).round()
    if enhanced and kind=="marshroot" and trial<9:
     at=(damp+Vector2.from_angle(trial*2.4)*(46+trial*15)).round()
-   if not Rect2(origin+Vector2(45,45),size-Vector2(90,90)).has_point(at) or not a.clear(at,16):continue
+   if not Rect2(origin+Vector2(45,45),size-Vector2(90,90)).has_point(at) or not (a.land_clear(at,16) if a.get("geo")!=null else a.clear(at,16)):continue
    if used.any(func(other):return at.distance_to(other)<115):continue
    if a.points.any(func(pt):return not pt.get("life01",false) and at.distance_to(pt.pos)<130):continue
-   var gap:float=a.road_distance(at)
+   var gap:float=a.geo.old_distance(at) if a.get("geo")!=null else a.road_distance(at)
    if gap<126:continue
    var rank:float=-absf(gap-(142 if kind in ["wildflower","redleaf"] else 235))*.16
    if kind=="marshroot":rank+=(at.y-origin.y)/size.y*90
@@ -100,10 +112,8 @@ func scatter(cell:Vector2i,parent:Node,seed:String,records:Array)->void:
    if rank>score:score=rank;best=at
   if best.is_finite():
    used.append(best)
-   plant("%d:%d:%d"%[cell.x,cell.y,i],kind,best,parent)
-
- if not parent.has_node("GroundDetails"):
-  Details.new().dress(a,parent,cell,records,used)
+   choices.append({"key":"%d:%d:%d"%[cell.x,cell.y,i],"item":kind,"pos":best})
+ return choices
 
 func refresh()->void:
  var a=game.area

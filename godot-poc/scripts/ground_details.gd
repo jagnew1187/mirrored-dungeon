@@ -43,6 +43,7 @@ func _draw()->void:
 
 func put(id:int,p:Vector2,clearance:float)->bool:
  if not region.has_point(p) or not terrain.clear(p,16):return false
+ if terrain.get("geo")!=null and terrain.geo.stream_gap(p)<32:return false
  if terrain.spawn.distance_to(p)<90 or terrain.road_distance(p)<clearance:return false
  for pt in terrain.points:
   if not pt.get("life01",false) and p.distance_to(pt.pos)<(165 if pt.kind=="exit" else 56):return false
@@ -56,8 +57,10 @@ func put(id:int,p:Vector2,clearance:float)->bool:
 func cluster(at:Vector2,start:int,count:int,spacing:float,clearance:float)->void:
  var angle:float=random_stream.between(0,628)*.01
  for i in count:
-  for k in 6:
-   var delta:=Vector2.from_angle(angle+k*1.1+i*.77)*(spacing+k*9)
+  # A shifted junction may cover the original six shrine surround candidates.
+  # Try alternating angles just inside the ring, retaining the same item budget.
+  for k in (12 if terrain.get("geo")!=null and start>=16 else 6):
+   var delta:=Vector2.from_angle(angle+k*1.1+i*.77+(.24 if k>=6 else 0.))*(spacing+k*9 if k<6 else spacing-12+(k-6)*6)
    if put(start+i%8,(at+delta).round(),clearance):break
 
 func dress(a:Node,parent:Node,cell:Vector2i,records:Array,plants:Array)->void:

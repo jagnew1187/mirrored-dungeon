@@ -2,6 +2,7 @@ extends "res://scripts/we03_area.gd"
 const Gen=preload("res://scripts/world_generator_v1.gd")
 var outlaw_posts: Dictionary={}
 var layout: Dictionary
+var geo:Variant
 var sites:=preload("res://scripts/world_sites.gd").new()
 var chunks: Dictionary={}
 var queue: Array[Vector2i]=[]
@@ -56,6 +57,10 @@ func _ready() -> void:
 	for poi in layout.pois:
 		if area_id=="we03_wood" and poi.pos==layout.quest_cache: continue
 		point(poi.id,poi.name,Gen.v(poi.pos),"procedural","An old refuge beside a lesser-used trail. Search for supplies.")
+	if preload("res://scripts/borderlands.gd").enabled():
+		geo=preload("res://scripts/borderlands.gd").new()
+		routes=geo.plan(self)
+		geo.drainage(self)
 	grid.region=Rect2i(0,0,int(bounds.x/24),int(bounds.y/24));grid.cell_size=Vector2(24,24);grid.offset=Vector2(12,12)
 	grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES;grid.update();grid.fill_solid_region(grid.region,true)
 	visible=false;process_mode=Node.PROCESS_MODE_DISABLED
@@ -87,6 +92,9 @@ func register_rect(rect: Rect2) -> void:
 			buckets[key].append(rect)
 
 func geometry_clear(p: Vector2,radius: float) -> bool:
+	return (geo==null or not geo.blocked(p,radius)) and land_clear(p,radius)
+
+func land_clear(p:Vector2,radius:float)->bool:
 	if p.x<radius or p.y<radius or p.x>bounds.x-radius or p.y>bounds.y-radius: return false
 	for rect in buckets.get(Vector2i(p/128),[]):
 		if rect.grow(radius).has_point(p): return false
@@ -117,12 +125,19 @@ func begin_chunk(cell: Vector2i) -> void:
 	if has_meta("future_connection") and cell==Vector2i(2,1):
 		var barrier:=preload("res://scripts/road_works.gd").new()
 		barrier.position=Vector2(3300,1854);root.add_child(barrier)
+	if geo!=null and area_id=="road" and cell.x==5:
+		var spots:=preload("res://scripts/herbalism.gd").new()
+		spots.game=game
+		chunks[cell].plants=spots.layout_plants(self,cell,layout.seed,records)
+		geo.cross_section(self,cell,chunks[cell])
 	make_ground(cell,root)
 	peak_chunks=maxi(peak_chunks,chunks.size())
 
 func make_ground(cell: Vector2i,root: Node2D) -> void:
 	var origin:=Vector2(cell*Gen.CHUNK);var ground:=ColorRect.new();ground.position=origin;ground.size=Vector2(Gen.CHUNK);ground.z_index=-10;ground.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var mat:=ShaderMaterial.new();mat.shader=load("res://scripts/seeded_ground.gdshader")
+	preload("res://scripts/terrain03c.gd").apply(mat,area_id)
+	if geo!=null:geo.bind_ground(mat,cell)
 	mat.set_shader_parameter("map_size",Vector2(Gen.CHUNK));mat.set_shader_parameter("world_offset",origin);mat.set_shader_parameter("world_tint",float(layout.tint)/100)
 	mat.set_shader_parameter("floor_variant",game.floor_variant)
 	for i in range(4): mat.set_shader_parameter("tile%d"%i,tiles[i])
@@ -153,7 +168,9 @@ func prepare_step(budget_usec:=2000) -> void:
 		var c: Dictionary=chunks[cell]
 		if c.cursor<c.records.size():
 			var before:=Time.get_ticks_usec();var j: Dictionary=c.records[c.cursor];c.cursor+=1
-			var item:=ArtRegistry.make(j);c.root.add_child(item)
+			var item:=ArtRegistry.make(j)
+			if geo!=null:geo.place(item,j)
+			c.root.add_child(item)
 			if j.solid:
 				var body:=StaticBody2D.new();body.position=j.pos-Vector2(0,j.size.y/2);body.collision_layer=1 if visible else 0;body.collision_mask=0
 				var collider:=CollisionShape2D.new();var shape:=RectangleShape2D.new();shape.size=j.size;collider.shape=shape;body.add_child(collider);c.root.add_child(body);c.bodies.append(body)

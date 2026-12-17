@@ -56,7 +56,7 @@ func _ready() -> void:
 			queue_redraw()
 			return
 	var key:=kind
-	if kind=="tree": key=["oak","pine","birch"][posmod(int(position.x+position.y),3)]
+	if kind=="tree": key=get_meta("species",["oak","pine","birch"][posmod(int(position.x+position.y),3)])
 	if kind in ["tent","pavilion","lean","ridge","command","watch","wall"]:
 		var family:String={"tent":"ridge","pavilion":"command"}.get(kind,kind)
 		art=texture("res://assets/world01/"+family+".png")
@@ -70,6 +70,9 @@ func _ready() -> void:
 	elif key in NATURE:
 		art=texture("res://assets/pass07/"+key+".png");visual_size=art.get_size()
 		origin=Vector2(visual_size.x/2,visual_size.y-8 if key in ["shrub","rock","log"] else visual_size.y-16)
+		if key=="shrub" and preload("res://scripts/terrain03c.gd").enabled:
+			material=preload("res://scripts/terrain03c.gd").brush()
+			texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	elif kind in ["house","checkpoint"]:
 		key="checkpoint" if kind=="checkpoint" else ("bakery" if "bakery" in title else ("smithy" if "smithy" in title else ("mill" if "Mill" in title else ("ration" if "Ration" in title else "residence"))))
 		art=texture("res://assets/pass07/"+key+".png");visual_size=art.get_size();origin=Vector2(visual_size.x/2,visual_size.y-12)
@@ -170,7 +173,7 @@ func _process(delta: float) -> void:
 	# Canvas culling uses the complete sprite bounds, including overhanging crowns.
 	if tree_pixels!=null:
 		if fade<1.0 or (relative.y<0 and relative.y>=-origin.y and absf(relative.x)<=visual_size.x+12):
-			update_cover(relative,delta)
+			update_cover(relative/scale,delta)
 		if fade<1.0:sync_hero()
 		return
 	visible=kind=="tree" or (absf(relative.x)<950 and absf(relative.y)<780)
@@ -248,5 +251,6 @@ func ground_contact(tex: Texture2D) -> Rect2:
 func draw_ground_shadow() -> void:
 	# Both artwork and its shadow share the same ground contact and parent transform.
 	# A separate ground layer prevents a later Y-sorted prop shadow covering actors.
+	if preload("res://scripts/terrain03c.gd").ground_contact(self,shadow):return
 	shadow.draw_set_transform(Vector2.ZERO,0,shadow_radius)
 	shadow.draw_circle(Vector2.ZERO,1,Color(.02,.035,.025,.22),true,-1,false)

@@ -78,6 +78,15 @@ func _draw() -> void:
 	for footprint in geometry.footprints:
 		var p:=world_to_map(footprint.position);var end:=world_to_map(footprint.end)
 		draw_rect(Rect2(p,end-p),Color("535044"))
+	if game.area.get("geo")!=null:
+		var brook:=PackedVector2Array()
+		var river:=PackedVector2Array()
+		for k in range(0,game.area.geo.drains.size(),3):
+			var x:float=game.area.geo.drains[k]
+			if x<game.area.bounds.x and (game.area.geo.wood or x<=8770):brook.append(world_to_map(Vector2(x,k*24)))
+			if not game.area.geo.wood:river.append(world_to_map(Vector2(game.area.geo.banks[k].x,k*24)))
+		if brook.size()>1:draw_polyline(brook,Color("50827c"),1.1,true)
+		if river.size()>1:draw_polyline(river,Color("548687"),3.,true)
 	for n in geometry.routes.size():
 		var route:Array=geometry.routes[n]
 		var line:=PackedVector2Array()

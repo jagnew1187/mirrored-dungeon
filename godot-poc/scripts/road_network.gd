@@ -7,6 +7,7 @@ const PATH=3.65
 const SOUTH={"id":"south_ferry","destination":"Southbank ferry","direction":"south","travel":false}
 
 static func width(area,index:int,i:int)->float:
+	if area.get("geo")!=null and area.geo.grades.size()==area.routes.size():return area.geo.grades[index][i-1]
 	var line:Array=area.routes[index]
 	var a:Vector2=line[i-1]
 	var b:Vector2=line[i]

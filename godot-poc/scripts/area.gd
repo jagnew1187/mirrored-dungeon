@@ -174,6 +174,7 @@ func road_distance(p: Vector2) -> float:
 func build_ground() -> void:
 	var ground:=ColorRect.new();ground.size=bounds;ground.z_index=-10;ground.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var material:=ShaderMaterial.new();material.shader=preload("res://scripts/city_ground.gdshader") if area_id=="bannerfall" else load("res://scripts/ground.gdshader")
+	preload("res://scripts/terrain03c.gd").apply(material,area_id)
 	ground_material=material
 	material.set_shader_parameter("floor_variant",game.get("floor_variant") if game.get("floor_variant")!=null else 0)
 	material.set_shader_parameter("map_size",bounds);material.set_shader_parameter("camp",area_id=="vigil")
